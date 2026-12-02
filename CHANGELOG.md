@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here.
 
+## 1.0.19
+
+- Fixed `check` grouping of portals larger than 21 blocks: the server used a 21-block margin,
+  so a 33x33/257x257 target could be cut into a smaller box and appear as several targets.
+- The target grouping cache now maps every portal block found in the search area to its group.
+
 ## 1.0.18
 
 - removed everything in the `where` Y-line parentheses except `Y轴就近连接` / `nearest by Y axis`.

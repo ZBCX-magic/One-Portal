@@ -30,8 +30,12 @@ public final class ServerPortalCheck {
 	private static final int MAX_COORDINATE = 30_000_000;
 	/** Payload safety limit; the client is told when the list was cut. */
 	private static final int MAX_ENTRIES = 256;
-	/** Longest possible portal side in vanilla is 21 blocks. */
-	private static final int PORTAL_MARGIN = 21;
+	/**
+	 * The mod supports portals much larger than vanilla's 21-block limit. Grouping must include the
+	 * whole portal, otherwise a 33x33 (or 257x257) target is cut into a smaller box and different
+	 * samples appear to resolve to different destinations.
+	 */
+	private static final int PORTAL_MARGIN = MAX_HORIZONTAL_SPAN;
 
 	private ServerPortalCheck() {
 	}
@@ -235,20 +239,30 @@ public final class ServerPortalCheck {
 	}
 
 	private static PortalBox groupAt(ServerLevel level, PortalPoiIndex index, BlockPos block, Map<Long, PortalBox> cache) {
-		return cache.computeIfAbsent(block.asLong(), ignored -> {
-			List<BlockPos> positions = index.inSquare(block.getX(), block.getZ(), PORTAL_MARGIN);
-			Map<BlockPos, PortalAxis> axes = axes(level, positions);
-			for (PortalBox group : PortalGroups.group(positions, axes::get)) {
-				if (group.contains(block.getX(), block.getY(), block.getZ())) {
-					return group;
+		PortalBox cached = cache.get(block.asLong());
+		if (cached != null) {
+			return cached;
+		}
+
+		List<BlockPos> positions = index.inSquare(block.getX(), block.getZ(), PORTAL_MARGIN);
+		Map<BlockPos, PortalAxis> axes = axes(level, positions);
+		for (PortalBox group : PortalGroups.group(positions, axes::get)) {
+			for (BlockPos pos : positions) {
+				if (group.contains(pos.getX(), pos.getY(), pos.getZ())) {
+					cache.put(pos.asLong(), group);
 				}
 			}
-			return new PortalBox(
-				block.getX(), block.getY(), block.getZ(),
-				block.getX(), block.getY(), block.getZ(),
-				axisAt(level, block)
-			);
-		});
+		}
+
+		PortalBox result = cache.get(block.asLong());
+		if (result != null) {
+			return result;
+		}
+		return new PortalBox(
+			block.getX(), block.getY(), block.getZ(),
+			block.getX(), block.getY(), block.getZ(),
+			axisAt(level, block)
+		);
 	}
 
 	private static Map<BlockPos, PortalAxis> axes(ServerLevel level, List<BlockPos> positions) {

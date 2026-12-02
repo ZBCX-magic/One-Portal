@@ -27,7 +27,7 @@ This branch builds one jar per exact Minecraft version:
 
 | Minecraft | Jar |
 | --- | --- |
-| 1.21–1.21.8 | `oneportal-<version>-1.0.18.jar` (line outline) |
+| 1.21–1.21.8 | `oneportal-<version>-1.0.19.jar` (line outline) |
 | 1.21.9–1.21.10 | Same jar naming; Fabric removed world-render events, so the outline is a particle line |
 | 1.21.11 | Same jar naming; new `Identifier`/Camera/Fabric world-render API, line outline restored |
 | 26.1–26.2 | Emitted as the same naming; GLFW raw input; Fabric key-binding/world-render APIs are gone, so the outline is a particle line |
@@ -59,7 +59,7 @@ Run `./scripts/build-all.sh`, or manually trigger the **build-all** GitHub Actio
 ## Installation
 
 1. Install Fabric Loader for the Minecraft version matching your jar.
-2. Put the matching [Fabric API](https://modrinth.com/mod/fabric-api) and `oneportal-<version>-1.0.18.jar` into `mods/`.
+2. Put the matching [Fabric API](https://modrinth.com/mod/fabric-api) and `oneportal-<version>-1.0.19.jar` into `mods/`.
 3. For `/oneportal check`, install the mod on the server as well. `/oneportal where` works
    with only the client mod.
 
@@ -148,7 +148,7 @@ Normal changes build 1.21 only:
 
 ```bash
 ./scripts/build-1.21.sh
-# build/releases/oneportal-1.21-1.0.18.jar
+# build/releases/oneportal-1.21-1.0.19.jar
 ```
 
 The full 17-version matrix is built only on explicit request:
