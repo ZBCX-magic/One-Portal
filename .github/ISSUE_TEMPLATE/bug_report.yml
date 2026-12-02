@@ -1,0 +1,78 @@
+name: Bug report
+description: Something is broken or gives a wrong result
+labels: [ bug ]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. Please include the full `logs/latest.log` (or crash report)
+        and the exact command output. Remove any private information first.
+  - type: input
+    id: minecraft
+    attributes:
+      label: Minecraft version
+      placeholder: "1.21"
+    validations:
+      required: true
+  - type: input
+    id: mod
+    attributes:
+      label: OnePortal version
+      placeholder: "1.0.4"
+    validations:
+      required: true
+  - type: input
+    id: loader
+    attributes:
+      label: Fabric Loader / Fabric API
+      placeholder: "Loader 0.20.1, API 0.102.0+1.21"
+    validations:
+      required: true
+  - type: dropdown
+    id: side
+    attributes:
+      label: Where does it happen?
+      options:
+        - Singleplayer
+        - Multiplayer, mod on both sides
+        - Multiplayer, client only
+        - Other / not sure
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Hold a blaze rod
+        2. Right-click ...
+        3. Run /oneportal where
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual result / command output
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Paste `logs/latest.log`, a crash report, or a link to a gist.
+      render: text
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I removed private information from the logs.
+          required: true
+        - label: I am using the latest OnePortal release.
+          required: true

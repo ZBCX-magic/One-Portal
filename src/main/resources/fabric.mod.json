@@ -1,0 +1,32 @@
+{
+	"schemaVersion": 1,
+	"id": "oneportal",
+	"version": "${version}",
+	"name": "OnePortal",
+	"description": "框选一片区域，计算让区域内所有下界传送门都连到同一个门的建造坐标；双端安装后可检查是否串门。纯客户端计算不加载区块，服务端检查只读取已保存的 POI。",
+	"authors": [
+		"ZBCX-magic"
+	],
+	"contact": {
+		"homepage": "https://github.com/ZBCX-magic/one-portal",
+		"sources": "https://github.com/ZBCX-magic/one-portal",
+		"issues": "https://github.com/ZBCX-magic/one-portal/issues"
+	},
+	"license": "GPL-3.0-only",
+	"icon": "assets/oneportal/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"com.oneportal.OnePortalMod"
+		],
+		"client": [
+			"com.oneportal.client.OnePortalModClient"
+		]
+	},
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~1.21",
+		"java": ">=21",
+		"fabric-api": "*"
+	}
+}
