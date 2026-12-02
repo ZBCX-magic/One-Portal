@@ -23,7 +23,7 @@ Minecraft **1.21–26.3** / Fabric 模组。用烈焰棒框选一片区域后，
 
 | Minecraft | jar |
 | --- | --- |
-| 1.21、1.21.1、1.21.2、1.21.3、1.21.4、1.21.5、1.21.6、1.21.7 | `oneportal-<版本>-1.0.10.jar` |
+| 1.21、1.21.1、1.21.2、1.21.3、1.21.4、1.21.5、1.21.6、1.21.7 | `oneportal-<版本>-1.0.11.jar` |
 | 1.21.8 | 同上（`renderLineBox` 改为手动画线） |
 | 1.21.9、1.21.10 | 同上（Fabric 移除世界渲染事件，轮廓改为粒子点线） |
 | 1.21.11 | 同上（`Identifier`、新 Camera/渲染、Fabric 新世界渲染事件） |
@@ -57,7 +57,7 @@ Minecraft **1.21–26.3** / Fabric 模组。用烈焰棒框选一片区域后，
 ## 安装
 
 1. 安装你下载的 jar 所对应 Minecraft 版本的 Fabric Loader。
-2. 把该版本对应的 [Fabric API](https://modrinth.com/mod/fabric-api) 和 `oneportal-<版本>-1.0.10.jar` 放进 `mods/`。
+2. 把该版本对应的 [Fabric API](https://modrinth.com/mod/fabric-api) 和 `oneportal-<版本>-1.0.11.jar` 放进 `mods/`。
 3. 只在客户端装也可以使用 `where`；要用 `check`，服务端也要装同一个 jar。
 
 ## 使用
@@ -77,6 +77,7 @@ Minecraft **1.21–26.3** / Fabric 模组。用烈焰棒框选一片区域后，
 | `/oneportal disable` | 禁用选区工具（不再响应选角，现有选区保留） |
 | `/oneportal tool [hand\|reset\|<物品ID>]` | 查看或自定义选区工具；`hand` 用主手物品，`reset` 恢复烈焰棒 |
 
+- 门分组按**完整包围盒 + 水平朝向 + 平面坐标**：轴 X 的门必须同一 Z，轴 Z 的门必须同一 X；前后贴着的同朝向门也会算两扇。
 - `check` 会同时比较源门和目标门的水平朝向（X/Z）。朝向不一致时链接本身仍然存在，但出口位置会旋转/偏移，因此不会被报告为“完全正确”。
 - `where` 会显示选区里门的朝向；如果同时有 X 和 Z 朝向的门，会警告“一个目标门无法同时匹配两种朝向”。
 - 朝向来自已加载区块的 `HORIZONTAL_AXIS`。`check` 仍然不会为读取朝向而加载区块；目标门所在区块未加载时轴向未知，此时不会误报朝向错误。
@@ -173,7 +174,7 @@ Minecraft **1.21–26.3** / Fabric 模组。用烈焰棒框选一片区域后，
 
 ```bash
 ./scripts/build-1.21.sh
-# 产物：build/releases/oneportal-1.21-1.0.10.jar
+# 产物：build/releases/oneportal-1.21-1.0.11.jar
 ```
 
 只有明确要求全量时才构建 17 个版本：
@@ -210,7 +211,7 @@ src/common/resources/fabric.mod.json  模组元数据（processResources 展开�
 
 ## 验证
 
-- `./scripts/build-1.21.sh` → BUILD SUCCESSFUL，产出 `build/releases/oneportal-1.21-1.0.10.jar`。
+- `./scripts/build-1.21.sh` → BUILD SUCCESSFUL，产出 `build/releases/oneportal-1.21-1.0.11.jar`。
 - `common/PortalMath` 有独立的纯 JDK 断言测试（`tools/MathCheck.java`），覆盖 257/33、整扇门 footprint（含 257×257 门面只剩单点）、Y 建议和推荐点：
 
   ```bash

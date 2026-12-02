@@ -95,6 +95,7 @@ public final class PortalScanner {
 		while (!queue.isEmpty()) {
 			BlockPos current = queue.removeFirst();
 			PortalAxis currentAxis = axes.getOrDefault(current, PortalAxis.UNKNOWN);
+			int currentPlane = plane(currentAxis, current);
 			for (Direction direction : Direction.values()) {
 				BlockPos neighbour = current.relative(direction);
 				if (allBlocks.contains(neighbour)) {
@@ -108,6 +109,9 @@ public final class PortalScanner {
 				if (neighbourState.is(Blocks.NETHER_PORTAL)) {
 					PortalAxis neighbourAxis = axisOf(neighbourState);
 					if (neighbourAxis != currentAxis) {
+						continue;
+					}
+					if (!samePlane(currentAxis, currentPlane, neighbour)) {
 						continue;
 					}
 					if (allBlocks.size() >= MAX_PORTAL_BLOCKS) {
@@ -131,6 +135,22 @@ public final class PortalScanner {
 			case X -> PortalAxis.X;
 			case Z -> PortalAxis.Z;
 			default -> PortalAxis.UNKNOWN;
+		};
+	}
+
+	private static int plane(PortalAxis axis, BlockPos pos) {
+		return switch (axis) {
+			case X -> pos.getZ();
+			case Z -> pos.getX();
+			case UNKNOWN -> 0;
+		};
+	}
+
+	private static boolean samePlane(PortalAxis axis, int plane, BlockPos pos) {
+		return switch (axis) {
+			case X -> pos.getZ() == plane;
+			case Z -> pos.getX() == plane;
+			case UNKNOWN -> true;
 		};
 	}
 }

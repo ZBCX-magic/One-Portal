@@ -38,6 +38,7 @@ public final class PortalGroups {
 			if (startAxis == null) {
 				startAxis = PortalAxis.UNKNOWN;
 			}
+			int startPlane = plane(startAxis, start);
 			Deque<BlockPos> queue = new ArrayDeque<>();
 			queue.add(start);
 
@@ -73,6 +74,9 @@ public final class PortalGroups {
 					if (neighbourAxis != startAxis) {
 						continue;
 					}
+					if (!samePlane(startAxis, startPlane, neighbour)) {
+						continue;
+					}
 					remaining.remove(neighbour);
 					queue.addLast(neighbour);
 				}
@@ -82,5 +86,25 @@ public final class PortalGroups {
 		}
 
 		return result;
+	}
+
+	/**
+	 * The coordinate that is constant inside a portal plane: Z for an X-axis portal, X for a
+	 * Z-axis portal. This is what keeps two same-axis portals that touch front-to-back separate.
+	 */
+	private static int plane(PortalAxis axis, BlockPos pos) {
+		return switch (axis) {
+			case X -> pos.getZ();
+			case Z -> pos.getX();
+			case UNKNOWN -> 0;
+		};
+	}
+
+	private static boolean samePlane(PortalAxis axis, int plane, BlockPos pos) {
+		return switch (axis) {
+			case X -> pos.getZ() == plane;
+			case Z -> pos.getX() == plane;
+			case UNKNOWN -> true;
+		};
 	}
 }

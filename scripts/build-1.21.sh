@@ -12,5 +12,5 @@ cd "$(dirname "$0")/.."
   --no-configuration-cache \
   "$@"
 mkdir -p build/releases
-cp legacy/build/libs/oneportal-1.21-1.0.10.jar build/releases/
-echo "Built build/releases/oneportal-1.21-1.0.10.jar"
+cp legacy/build/libs/oneportal-1.21-1.0.11.jar build/releases/
+echo "Built build/releases/oneportal-1.21-1.0.11.jar"

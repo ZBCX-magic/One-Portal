@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented here.
 
+## 1.0.11
+
+- Portal grouping now also requires the same plane coordinate: an X-axis portal must share one Z,
+  a Z-axis portal must share one X. Two same-orientation portals touching front-to-back are no
+  longer merged into one door.
+- This makes `where`/`check` count front/back portals separately and compare the complete target
+  box, not just its axis.
+
 ## 1.0.10
 
 - Fixed `where` crashing with `No height method found on net.minecraft.class_2818` on 1.21.x.
