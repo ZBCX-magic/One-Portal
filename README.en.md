@@ -57,8 +57,6 @@ for each Minecraft version is listed in `versions/versions.json`.
 - Left click: corner 2
 - Sneak + right click: clear
 
-26.x has no Fabric key-binding API; 1.21.x also registers no keys.
-
 ## Requirements
 
 | Item | Version |
