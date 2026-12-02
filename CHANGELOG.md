@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented here.
 
+## 1.0.12
+
+- Vanilla portal linking does not test orientation. Removed the orientation warning/verdict from
+  `check` and the mixed-axis warning from `where`; orientation/plane grouping is still used only to
+  keep physically distinct portals apart.
+- Entry footprint now uses block centres instead of block edges. A 33x33 Nether portal spans 256
+  blocks and is feasible; the old edge math produced 264 and falsely reported "cannot cover".
+
 ## 1.0.11
 
 - Portal grouping now also requires the same plane coordinate: an X-axis portal must share one Z,

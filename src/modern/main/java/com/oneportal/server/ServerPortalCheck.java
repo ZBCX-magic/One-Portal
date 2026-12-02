@@ -123,9 +123,7 @@ public final class ServerPortalCheck {
 				shown != null ? shown.minX() : 0,
 				shown != null ? shown.minY() : 0,
 				shown != null ? shown.minZ() : 0,
-				ambiguous,
-				portal.axis().id(),
-				shown != null ? shown.axis().id() : 0
+				ambiguous
 			));
 		}
 
@@ -149,10 +147,10 @@ public final class ServerPortalCheck {
 	 * the entity position.
 	 */
 	private static List<BlockPos> samples(PortalBox portal, double scale) {
-		int entryMinX = floor(portal.minX() * scale);
-		int entryMaxX = floor((portal.maxX() + 1) * scale);
-		int entryMinZ = floor(portal.minZ() * scale);
-		int entryMaxZ = floor((portal.maxZ() + 1) * scale);
+		int entryMinX = floor((portal.minX() + 0.5) * scale);
+		int entryMaxX = floor((portal.maxX() + 0.5) * scale);
+		int entryMinZ = floor((portal.minZ() + 0.5) * scale);
+		int entryMaxZ = floor((portal.maxZ() + 0.5) * scale);
 
 		int stepsX = Math.min(16, Math.max(1, entryMaxX - entryMinX));
 		int stepsZ = Math.min(16, Math.max(1, entryMaxZ - entryMinZ));

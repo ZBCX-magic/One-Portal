@@ -51,14 +51,13 @@ public final class PortalMath {
 		long sumY = 0L;
 
 		for (PortalBox portal : portals) {
-			// Every block of a portal is a possible entry point. The entity can stand anywhere
-			// inside the opening, so the search centres span the whole scaled footprint of the
-			// portal, not just its centre. For a large portal this is what makes the allowed
-			// target area shrink (and the old "put it anywhere around the centre" answer wrong).
-			int entryMinX = floor(portal.minX() * scale);
-			int entryMaxX = floor((portal.maxX() + 1) * scale);
-			int entryMinZ = floor(portal.minZ() * scale);
-			int entryMaxZ = floor((portal.maxZ() + 1) * scale);
+			// Every portal block is an entry point, represented by its centre. Using block
+			// centres (not block edges) makes a 33-wide Nether portal exactly fill the 256-block
+			// allowed span; using (max + 1) counted the outer half-block twice and produced 264.
+			int entryMinX = floor((portal.minX() + 0.5) * scale);
+			int entryMaxX = floor((portal.maxX() + 0.5) * scale);
+			int entryMinZ = floor((portal.minZ() + 0.5) * scale);
+			int entryMaxZ = floor((portal.maxZ() + 0.5) * scale);
 
 			rangeMinX = Math.max(rangeMinX, entryMaxX - radius);
 			rangeMaxX = Math.min(rangeMaxX, entryMinX + radius);

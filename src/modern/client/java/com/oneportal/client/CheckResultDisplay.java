@@ -48,11 +48,9 @@ public final class CheckResultDisplay {
 
 		boolean hasMissing = false;
 		boolean hasAmbiguous = false;
-		boolean hasOrientationMismatch = false;
 		for (CheckResponsePayload.Entry entry : payload.entries()) {
 			hasMissing |= !entry.hasTarget();
 			hasAmbiguous |= entry.ambiguous();
-			hasOrientationMismatch |= entry.orientationMismatch();
 		}
 
 		Component header = Component.translatable(
@@ -81,12 +79,6 @@ public final class CheckResultDisplay {
 			} else {
 				line = Component.translatable("oneportal.check.entry.new", i + 1, source);
 			}
-			if (entry.orientationMismatch()) {
-				line = line.copy().append(Component.translatable(
-					"oneportal.check.orientation",
-					axisName(entry.srcAxis()), axisName(entry.dstAxis())
-				).withStyle(ChatFormatting.YELLOW));
-			}
 			if (entry.ambiguous()) {
 				line = line.copy().append(Component.literal(" ⚠"));
 			}
@@ -95,8 +87,6 @@ public final class CheckResultDisplay {
 
 		if (payload.distinctTargets() == 0) {
 			send(player, ClientMessages.error("oneportal.check.verdict.none"));
-		} else if (payload.distinctTargets() == 1 && !hasMissing && !hasAmbiguous && hasOrientationMismatch) {
-			send(player, ClientMessages.warn("oneportal.check.verdict.orientation"));
 		} else if (payload.distinctTargets() == 1 && !hasMissing && !hasAmbiguous) {
 			send(player, ClientMessages.info("oneportal.check.verdict.same"));
 		} else if (payload.distinctTargets() == 1) {
@@ -106,13 +96,6 @@ public final class CheckResultDisplay {
 		}
 	}
 
-	private static Component axisName(int id) {
-		return switch (id) {
-			case 1 -> Component.translatable("oneportal.axis.x");
-			case 2 -> Component.translatable("oneportal.axis.z");
-			default -> Component.translatable("oneportal.axis.unknown");
-		};
-	}
 
 	private static void send(LocalPlayer player, Component component) {
 		MessageCompat.send(player, component, false);

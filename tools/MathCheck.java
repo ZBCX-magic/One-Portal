@@ -37,7 +37,7 @@ public final class MathCheck {
             List.of(portal(0, 64, 0, 1, 66, 1), portal(0, 64, 30, 1, 66, 31)),
             8.0, false, -64, 319);
         check(nether.feasible(), "nether 30-block span with 2-wide portals should fit");
-        check(nether.scaledSpanZ() == 256, "scaled span 256, got " + nether.scaledSpanZ());
+        check(nether.scaledSpanZ() == 248, "scaled span 248, got " + nether.scaledSpanZ());
         check(nether.radius() == 128, "overworld radius");
         check(nether.targetZ() == 128, "target Z 128, got " + nether.targetZ());
 
@@ -46,6 +46,15 @@ public final class MathCheck {
             List.of(portal(0, 64, 0, 1, 66, 1), portal(0, 64, 32, 1, 66, 33)),
             8.0, false, -64, 319);
         check(!netherTooFar.feasible(), "32-block offset with 2-wide portals must not fit");
+
+        // 33-wide Nether portal: block centres span exactly 256 blocks (not 264 block edges),
+        // so it still fits in one 256-wide search square.
+        PortalMath.SolveResult wide = PortalMath.solve(
+            List.of(portal(0, 64, 0, 32, 66, 32)),
+            8.0, false, -64, 319);
+        check(wide.feasible(), "33x33 Nether portal should fit");
+        check(wide.scaledSpanX() == 256 && wide.scaledSpanZ() == 256, "33x33 scaled span 256, got " + wide.scaledSpanX() + "x" + wide.scaledSpanZ());
+        check(wide.targetX() == 132 && wide.targetZ() == 132, "33x33 target 132,132, got " + wide.targetX() + "," + wide.targetZ());
 
         // The user's case: a 257 x 257 plane where every block is a portal block. The scaled
         // footprint is 32 x 32, so exactly one target block can cover every entry point.
@@ -84,6 +93,7 @@ public final class MathCheck {
         System.out.println("MathCheck: all assertions passed");
         System.out.println("  overworld 257 span -> " + ow.targetX() + ", " + ow.targetY() + ", " + ow.targetZ());
         System.out.println("  nether 30 span    -> " + nether.targetX() + ", " + nether.targetY() + ", " + nether.targetZ());
+        System.out.println("  33x33 nether      -> " + wide.targetX() + ", " + wide.targetY() + ", " + wide.targetZ());
         System.out.println("  giant 257 plane   -> " + giant.targetX() + ", " + giant.targetY() + ", " + giant.targetZ() + " range X[" + giant.rangeMinX() + ".." + giant.rangeMaxX() + "] Z[" + giant.rangeMinZ() + ".." + giant.rangeMaxZ() + "]");
     }
 }

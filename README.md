@@ -23,7 +23,7 @@ Minecraft **1.21–26.3** / Fabric 模组。用烈焰棒框选一片区域后，
 
 | Minecraft | jar |
 | --- | --- |
-| 1.21、1.21.1、1.21.2、1.21.3、1.21.4、1.21.5、1.21.6、1.21.7 | `oneportal-<版本>-1.0.11.jar` |
+| 1.21、1.21.1、1.21.2、1.21.3、1.21.4、1.21.5、1.21.6、1.21.7 | `oneportal-<版本>-1.0.12.jar` |
 | 1.21.8 | 同上（`renderLineBox` 改为手动画线） |
 | 1.21.9、1.21.10 | 同上（Fabric 移除世界渲染事件，轮廓改为粒子点线） |
 | 1.21.11 | 同上（`Identifier`、新 Camera/渲染、Fabric 新世界渲染事件） |
@@ -57,7 +57,7 @@ Minecraft **1.21–26.3** / Fabric 模组。用烈焰棒框选一片区域后，
 ## 安装
 
 1. 安装你下载的 jar 所对应 Minecraft 版本的 Fabric Loader。
-2. 把该版本对应的 [Fabric API](https://modrinth.com/mod/fabric-api) 和 `oneportal-<版本>-1.0.11.jar` 放进 `mods/`。
+2. 把该版本对应的 [Fabric API](https://modrinth.com/mod/fabric-api) 和 `oneportal-<版本>-1.0.12.jar` 放进 `mods/`。
 3. 只在客户端装也可以使用 `where`；要用 `check`，服务端也要装同一个 jar。
 
 ## 使用
@@ -70,17 +70,16 @@ Minecraft **1.21–26.3** / Fabric 模组。用烈焰棒框选一片区域后，
 | 命令 | 说明 |
 | --- | --- |
 | `/oneportal where`（别名 `/plink where`） | 扫描选区内的下界传送门，计算目标维度里那个“总门”的推荐建造点（需要身处选区维度） |
-| `/oneportal check` | 双端检查：每个门当前实际连到哪个目标门、是否只对应一个门，并比较门朝向 X/Z（可跨维度执行） |
+| `/oneportal check` | 双端检查：每个门当前实际连到哪个目标门、是否只对应一个门（可跨维度执行） |
 | `/oneportal clear` | 清除选区 |
 | `/oneportal help` | 列出所有命令及说明 |
 | `/oneportal enable` | 启用选区工具 |
 | `/oneportal disable` | 禁用选区工具（不再响应选角，现有选区保留） |
 | `/oneportal tool [hand\|reset\|<物品ID>]` | 查看或自定义选区工具；`hand` 用主手物品，`reset` 恢复烈焰棒 |
 
-- 门分组按**完整包围盒 + 水平朝向 + 平面坐标**：轴 X 的门必须同一 Z，轴 Z 的门必须同一 X；前后贴着的同朝向门也会算两扇。
-- `check` 会同时比较源门和目标门的水平朝向（X/Z）。朝向不一致时链接本身仍然存在，但出口位置会旋转/偏移，因此不会被报告为“完全正确”。
-- `where` 会显示选区里门的朝向；如果同时有 X 和 Z 朝向的门，会警告“一个目标门无法同时匹配两种朝向”。
-- 朝向来自已加载区块的 `HORIZONTAL_AXIS`。`check` 仍然不会为读取朝向而加载区块；目标门所在区块未加载时轴向未知，此时不会误报朝向错误。
+- 门分组按**完整包围盒 + 水平朝向 + 平面坐标**：轴 X 的门必须同一 Z，轴 Z 的门必须同一 X；前后/左右贴着但物理上不同的门不会合并。
+- 原版连接**不看朝向**：`check` 只判断每个门最近的目标门是否同一个；朝向不同只影响出口位置，不算链接失败。
+- 入口按**方块中心**缩放：33×33 的下界门跨度正好 256，可以被一个目标门覆盖；按方块边缘算成 264 是误报。
 - 潜行 + 右键 = 清除选区。
 - 工具开关和自定义工具会保存到 `config/oneportal.json`，重启后保持。
 - 游戏内命令、动作栏和检查结果跟随客户端语言；内置 **en_us** / **zh_cn**。
@@ -138,7 +137,7 @@ Minecraft **1.21–26.3** / Fabric 模组。用烈焰棒框选一片区域后，
 
 4. 每扇传送门的每一个方块都是 `PoiTypes.NETHER_PORTAL` 的 POI。目标门只要有一个方块落在上述方形内，就会被找到；多个门时再按 3D 距离比远近。
 
-5. **实体坐标 vs 门中心**：原版用的是玩家进入时的实体坐标，不是门的中心。本模组的 `where` 不再只看门中心，而是把每扇门缩放后的完整 XZ footprint 都纳入求交（门里每一格都算可能入口）；`check` 也会在每扇门的 scaled footprint 上取最多 17×17 的 X/Z 网格 × 3 个 Y 层（门底、底+1、门顶）来采样。所以靠近极限或门很大时能提示“站在门的不同位置可能连到不同目标”，也能发现目标门 Y 差过大的情况。
+5. **实体坐标 vs 门中心**：原版用的是玩家进入时的实体坐标，不是门的中心。本模组的 `where` 不再只看门中心，而是把每扇门里**每一格方块中心**缩放后的 XZ 坐标都纳入求交；`check` 也会在每扇门的 scaled footprint 上取最多 17×17 的 X/Z 网格 × 3 个 Y 层（门底、底+1、门顶）来采样。所以靠近极限或门很大时能提示“站在门的不同位置可能连到不同目标”，也能发现目标门 Y 差过大的情况。
 
 ### Y 轴约定
 
@@ -174,7 +173,7 @@ Minecraft **1.21–26.3** / Fabric 模组。用烈焰棒框选一片区域后，
 
 ```bash
 ./scripts/build-1.21.sh
-# 产物：build/releases/oneportal-1.21-1.0.11.jar
+# 产物：build/releases/oneportal-1.21-1.0.12.jar
 ```
 
 只有明确要求全量时才构建 17 个版本：
@@ -211,7 +210,7 @@ src/common/resources/fabric.mod.json  模组元数据（processResources 展开�
 
 ## 验证
 
-- `./scripts/build-1.21.sh` → BUILD SUCCESSFUL，产出 `build/releases/oneportal-1.21-1.0.11.jar`。
+- `./scripts/build-1.21.sh` → BUILD SUCCESSFUL，产出 `build/releases/oneportal-1.21-1.0.12.jar`。
 - `common/PortalMath` 有独立的纯 JDK 断言测试（`tools/MathCheck.java`），覆盖 257/33、整扇门 footprint（含 257×257 门面只剩单点）、Y 建议和推荐点：
 
   ```bash
