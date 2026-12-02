@@ -35,12 +35,12 @@ Minecraft **1.21–26.3** / Fabric 模组。用烈焰棒框选一片区域后，
 
 ```bash
 ./scripts/build-1.21.sh
-# 当前产物：build/releases/oneportal-1.21-1.0.19.jar
+# 当前产物：build/releases/oneportal-1.21-1.0.20.jar
 ```
 
 只有明确要求“构建全部版本”时才运行 `./scripts/build-all.sh`，或手动触发 GitHub Actions 的 **build-all** 工作流；普通 push/PR 只跑 1.21。每个版本对应的 Fabric API 版本见 `versions/versions.json`。
 
-> 当前只提供 1.21 的 **1.0.19** jar。其他版本的源码已同步，但需要全量构建后才会生成 1.0.19 的 jar。
+> 本次已全量构建 17 个 **1.0.20** jar。日常改动仍然只构建 1.21，只有明确要求时才重新生成全量。
 
 ### 快捷键
 
@@ -67,7 +67,7 @@ Minecraft **1.21–26.3** / Fabric 模组。用烈焰棒框选一片区域后，
 ## 安装
 
 1. 安装你下载的 jar 所对应 Minecraft 版本的 Fabric Loader。
-2. 把该版本对应的 [Fabric API](https://modrinth.com/mod/fabric-api) 和 `oneportal-<版本>-1.0.19.jar` 放进 `mods/`。
+2. 把该版本对应的 [Fabric API](https://modrinth.com/mod/fabric-api) 和 `oneportal-<版本>-1.0.20.jar` 放进 `mods/`。
 3. 只在客户端装也可以使用 `where`；要用 `check`，服务端也要装同一个 jar。
 
 ## 使用
@@ -80,7 +80,7 @@ Minecraft **1.21–26.3** / Fabric 模组。用烈焰棒框选一片区域后，
 | 命令 | 说明 |
 | --- | --- |
 | `/oneportal where`（别名 `/plink where`） | 扫描选区内的下界传送门，计算目标维度里那个“总门”的推荐建造点（需要身处选区维度） |
-| `/oneportal check` | 双端检查：每个门当前实际连到哪个目标门、是否只对应一个门，并给出需要拆除的多余目标门（可跨维度执行） |
+| `/oneportal check [all]` | 双端检查：实际目标门、是否只对应一个门、需要拆除的多余目标门；`all` 额外显示每个门的条目（可跨维度执行） |
 | `/oneportal clear` | 清除选区 |
 | `/oneportal help` | 列出所有命令及说明 |
 | `/oneportal enable` | 启用选区工具 |
@@ -105,6 +105,21 @@ Minecraft **1.21–26.3** / Fabric 模组。用烈焰棒框选一片区域后，
 
 成功时大致是：
 
+默认不显示每个门的 `#1..#N` 条目，只显示摘要：
+
+```text
+[OnePortal] 检查: 3 门（15 方块）→ 2 个目标
+[OnePortal] 保留目标门: (1,64,0)
+[OnePortal] 多余目标门（需要拆除）: (17,64,0)
+[OnePortal] 提示：玩家和怪物的传送门搜寻范围不同，玩家实际走仍可能串门，请以怪物为准。
+```
+
+需要逐个门查看时用：
+
+```text
+/oneportal check all
+```
+
 ```text
 [OnePortal] 检查: 3 门（15 方块）→ 2 个目标
 [OnePortal] #1 (0,64,0) → (1,64,0)
@@ -118,7 +133,7 @@ Minecraft **1.21–26.3** / Fabric 模组。用烈焰棒框选一片区域后，
 - 保留的目标门是“被最多源门选中”的那个。
 - 多余目标门是其他目标门，拆掉后建议再跑一次 `check`。
 - 不再输出“需要拆掉/重建的源门”。
-- 头部和条目最多显示 4 条；完整的源门数量看头部。
+- 默认不显示门条目；`check all` 显示服务端返回的全部条目（服务端最多 256 条，超过会在头部标记截断）。
 
 ### `where` 的输出
 
@@ -171,7 +186,7 @@ Minecraft **1.21–26.3** / Fabric 模组。用烈焰棒框选一片区域后，
 
 ```bash
 ./scripts/build-1.21.sh
-# 产物：build/releases/oneportal-1.21-1.0.19.jar
+# 产物：build/releases/oneportal-1.21-1.0.20.jar
 ```
 
 只有明确要求全量时才构建 17 个版本：
@@ -198,7 +213,7 @@ src/*/main/java/com/oneportal/net/           payloads
 
 ## 验证
 
-- `./scripts/build-1.21.sh` → BUILD SUCCESSFUL，产出 `build/releases/oneportal-1.21-1.0.19.jar`。
+- `./scripts/build-1.21.sh` → BUILD SUCCESSFUL，产出 `build/releases/oneportal-1.21-1.0.20.jar`。
 - `PortalMath` 的纯 JDK 断言测试（`tools/MathCheck.java`）：
 
   ```bash

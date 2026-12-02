@@ -5,7 +5,7 @@
 	"oneportal.dimension.nether": "Nether",
 	"oneportal.cmd.help.header": "Commands (/plink is an alias) | tool: %s (%s)",
 	"oneportal.cmd.help.where": "Compute one shared destination portal position for the selection",
-	"oneportal.cmd.help.check": "Two-sided check whether the portals share one destination (works across dimensions)",
+	"oneportal.cmd.help.check": "Two-sided portal link check; add all to show every portal entry (works across dimensions)",
 	"oneportal.cmd.help.clear": "Clear the selection",
 	"oneportal.cmd.help.enable_disable": "Enable/disable the selection tool (the selection is kept when disabled)",
 	"oneportal.cmd.help.tool": "Show or change the selection tool (hand, reset, or an item id)",

@@ -9,12 +9,19 @@ import net.minecraft.network.chat.Component;
 
 /** Formats the server's answer in chat. */
 public final class CheckResultDisplay {
-	private static final int MAX_LINES = 4;
+	private static boolean detailed;
 
 	private CheckResultDisplay() {
 	}
 
+	/** Set by the command before sending a request; read when the response arrives. */
+	public static void setDetailed(boolean value) {
+		detailed = value;
+	}
+
 	public static void handle(Minecraft client, CheckResponsePayload payload) {
+		boolean showEntries = detailed;
+		detailed = false;
 		LocalPlayer player = client.player;
 		if (player == null) {
 			return;
@@ -62,9 +69,10 @@ public final class CheckResultDisplay {
 		}
 		send(player, ClientMessages.info(header));
 
-		List<CheckResponsePayload.Entry> entries = payload.entries();
-		for (int i = 0; i < Math.min(entries.size(), MAX_LINES); i++) {
-			CheckResponsePayload.Entry entry = entries.get(i);
+		if (showEntries) {
+			List<CheckResponsePayload.Entry> entries = payload.entries();
+			for (int i = 0; i < entries.size(); i++) {
+				CheckResponsePayload.Entry entry = entries.get(i);
 			Component source = Component.literal("(" + entry.srcX() + "," + entry.srcY() + "," + entry.srcZ() + ")");
 			Component line;
 			if (entry.hasTarget()) {
@@ -82,7 +90,8 @@ public final class CheckResultDisplay {
 			if (entry.ambiguous()) {
 				line = line.copy().append(Component.literal(" ⚠"));
 			}
-			send(player, line.copy().withStyle(entry.hasTarget() ? ChatFormatting.GRAY : ChatFormatting.RED));
+				send(player, line.copy().withStyle(entry.hasTarget() ? ChatFormatting.GRAY : ChatFormatting.RED));
+			}
 		}
 
 		if (!payload.extraTargets().isEmpty()) {

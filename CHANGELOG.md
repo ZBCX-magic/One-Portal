@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here.
 
+## 1.0.20
+
+- `check` no longer prints the `#1..#4` entry lines by default.
+- Added `/oneportal check all` (alias `/plink check all`) to print every entry returned by the server.
+- Full 17-version build requested for this release.
+
 ## 1.0.19
 
 - Fixed `check` grouping of portals larger than 21 blocks: the server used a 21-block margin,

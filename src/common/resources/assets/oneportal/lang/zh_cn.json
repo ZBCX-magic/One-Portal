@@ -5,7 +5,7 @@
 	"oneportal.dimension.nether": "下界",
 	"oneportal.cmd.help.header": "命令（/plink 同义） | 工具: %s（%s）",
 	"oneportal.cmd.help.where": "计算选区共用的目标门位置",
-	"oneportal.cmd.help.check": "双端检查是否串门（可跨维度）",
+	"oneportal.cmd.help.check": "双端检查是否串门；加 all 显示全部门条目（可跨维度）",
 	"oneportal.cmd.help.clear": "清除选区",
 	"oneportal.cmd.help.enable_disable": "启用/禁用选区工具（禁用后保留选区）",
 	"oneportal.cmd.help.tool": "查看或设置选区工具（hand、reset 或物品ID）",

@@ -39,15 +39,15 @@ The source supports 17 exact releases, one jar each:
 
 ```bash
 ./scripts/build-1.21.sh
-# current artifact: build/releases/oneportal-1.21-1.0.19.jar
+# current artifact: build/releases/oneportal-1.21-1.0.20.jar
 ```
 
 Run `./scripts/build-all.sh`, or manually trigger the **build-all** GitHub Actions workflow, only
 when the full matrix is explicitly requested. Push/PR builds run 1.21 only. The Fabric API version
 for each Minecraft version is listed in `versions/versions.json`.
 
-> Only the 1.21 **1.0.19** jar is currently built. The source for the other versions is updated, but
-> their 1.0.19 jars are produced only by a full build.
+> All 17 **1.0.20** jars were built for this release. Normal changes still build only 1.21; a full
+> rebuild happens only on explicit request.
 
 ### Shortcuts
 
@@ -74,7 +74,7 @@ for each Minecraft version is listed in `versions/versions.json`.
 
 1. Install Fabric Loader for the Minecraft version matching your jar.
 2. Put the matching [Fabric API](https://modrinth.com/mod/fabric-api) and
-   `oneportal-<version>-1.0.19.jar` into `mods/`.
+   `oneportal-<version>-1.0.20.jar` into `mods/`.
 3. For `/oneportal check`, install the mod on the server too. `/oneportal where` works with only
    the client mod.
 
@@ -100,7 +100,7 @@ Commands (`/plink` is an alias):
 | Command | Description |
 | --- | --- |
 | `/oneportal where` | Find the recommended destination portal position. The player must be in the selection dimension. |
-| `/oneportal check` | Ask the server which destination portal each selected portal uses, whether they share one target, and which **extra destination portals must be removed**. Works across dimensions with the mod on both sides. |
+| `/oneportal check [all]` | Ask the server which destination portal each selected portal uses, whether they share one target, and which **extra destination portals must be removed**. `all` also prints every portal entry. Works across dimensions with the mod on both sides. |
 | `/oneportal clear` | Clear the selection |
 | `/oneportal help` | List all commands and what they do |
 | `/oneportal enable` | Enable the selection tool |
@@ -124,6 +124,18 @@ Commands (`/plink` is an alias):
 
 A successful check looks like:
 
+By default the per-portal `#1..#N` entries are omitted:
+
+```text
+[OnePortal] Check: 3 portals (15 blocks) -> 2 targets
+[OnePortal] Keep destination portal: (1,64,0)
+[OnePortal] Extra destination portals (must be removed): (17,64,0)
+[OnePortal] Note: players and mobs use different portal search ranges; a player may still link
+  differently. Treat the mob result as the reference.
+```
+
+Use `/oneportal check all` to show every entry:
+
 ```text
 [OnePortal] Check: 3 portals (15 blocks) -> 2 targets
 [OnePortal] #1 (0,64,0) -> (1,64,0)
@@ -138,7 +150,7 @@ A successful check looks like:
 - The kept destination is the one selected by the most source portals.
 - The other destinations are listed as **must be removed**; run `check` again after removal.
 - The old "source portals to remove/rebuild" line is gone.
-- The entry list is capped at 4 displayed rows.
+- The default output omits entries. `check all` prints every entry returned by the server (up to 256; the header marks truncation).
 
 ### `where` output
 
@@ -205,7 +217,7 @@ Normal changes build 1.21 only:
 
 ```bash
 ./scripts/build-1.21.sh
-# build/releases/oneportal-1.21-1.0.19.jar
+# build/releases/oneportal-1.21-1.0.20.jar
 ```
 
 Full 17-version matrix only on explicit request:
@@ -232,7 +244,7 @@ src/*/main/java/com/oneportal/net/            payloads
 
 ## Verification
 
-- `./scripts/build-1.21.sh` builds `build/releases/oneportal-1.21-1.0.19.jar`.
+- `./scripts/build-1.21.sh` builds `build/releases/oneportal-1.21-1.0.20.jar`.
 - Pure-JDK `PortalMath` assertions (`tools/MathCheck.java`):
 
   ```bash
