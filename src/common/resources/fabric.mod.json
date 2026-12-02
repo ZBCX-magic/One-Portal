@@ -3,7 +3,7 @@
 	"id": "oneportal",
 	"version": "${version}",
 	"name": "OnePortal",
-	"description": "Plan and verify Nether portal links in Minecraft 1.21–1.21.11: select an area with the tool, find one shared destination portal, and optionally check the links server-side.",
+	"description": "Plan and verify Nether portal links in Minecraft 1.21–26.3: select an area with the tool, find one shared destination portal, and optionally check the links server-side.",
 	"authors": [
 		"ZBCX-magic"
 	],

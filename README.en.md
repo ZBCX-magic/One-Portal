@@ -6,12 +6,12 @@
 
 [![Build](https://github.com/ZBCX-magic/one-portal/actions/workflows/build.yml/badge.svg)](https://github.com/ZBCX-magic/one-portal/actions/workflows/build.yml)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
-![Minecraft 1.21–1.21.11](https://img.shields.io/badge/Minecraft-1.21%E2%80%931.21.11-green)
+![Minecraft 1.21–26.3](https://img.shields.io/badge/Minecraft-1.21%E2%80%9326.3-green)
 ![Fabric](https://img.shields.io/badge/Fabric-0.20.1%2B-orange)
 
 [中文](README.md) | English
 
-A Fabric mod for Minecraft **1.21–1.21.11** that plans Nether portal links (26.x port pending).
+A Fabric mod for Minecraft **1.21–26.3** that plans Nether portal links.
 
 Select an area, then ask:
 
@@ -30,19 +30,22 @@ This branch builds one jar per exact Minecraft version:
 | 1.21–1.21.8 | `oneportal-<version>-1.0.7.jar` (line outline) |
 | 1.21.9–1.21.10 | Same jar naming; Fabric removed world-render events, so the outline is a particle line |
 | 1.21.11 | Same jar naming; new `Identifier`/Camera/Fabric world-render API, line outline restored |
-| 26.1–26.3 | **Not yet available**: 26.x moved to SDL input and removed Fabric's key-binding and world-render APIs; needs a separate port. See `status` in `versions/versions.json`. |
+| 26.1–26.2 | Emitted as the same naming; GLFW raw input; Fabric key-binding/world-render APIs are gone, so the outline is a particle line |
+| 26.3 | Same naming; SDL3 raw input; particle line outline |
 
 Use the Fabric API version listed in `versions/versions.json` for your Minecraft version.
-`scripts/build-all.sh` builds every 1.21.x version.
+`scripts/build-all.sh` builds all 17 versions.
+
+> On 26.x there is no Fabric key-binding API: `[` / `]` are read from raw SDL/GLFW state and cannot be changed in the vanilla controls screen. The camera ray is still 512 blocks and works with free-camera mods. Fabric removed world-render events on 1.21.9/10 and 26.x, so those builds use a particle line outline.
 
 ## Requirements
 
 | Item | Version |
 | --- | --- |
-| Minecraft | 1.21–1.21.11, separate jar per version |
+| Minecraft | 1.21–26.3, separate jar per version |
 | Fabric Loader | 0.20.1+ |
 | Fabric API | Matching version from `versions/versions.json` |
-| Java | 21+ |
+| Java | 21+ for 1.21.x; 25+ for 26.x |
 
 > Gradle must run on JDK 25 (Fabric Loom 1.19); the 1.21.x mod targets Java 21.
 

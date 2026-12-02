@@ -12,9 +12,10 @@ All notable changes to this project are documented here.
 
 ## Unreleased
 
-- 26.1–26.3 are not built yet. Minecraft 26.x moved to SDL input, removed Fabric's key-binding
-  API, and replaced the world-render event/buffer API; the branch contains the unobfuscated
-  build track and a particle-based outline fallback, but the client input/render port is pending.
+- Added 26.1, 26.1.1, 26.1.2, 26.2 and 26.3 builds.
+- 26.1/26.2 use raw GLFW input; 26.3 uses raw SDL3 input because Fabric no longer provides a
+  key-binding API. `[` / `]` are fixed on 26.x and the selection outline is a particle line
+  (Fabric's world-render events were removed).
 
 ## 1.0.6
 

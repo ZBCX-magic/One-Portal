@@ -86,32 +86,36 @@
     "track": "unobfuscated",
     "api": "0.155.3+26.1.2",
     "java": 25,
-    "variant": "26",
-    "status": "blocked-26x-input-render"
+    "variant": "261",
+    "lwjgl": "3.4.1",
+    "input": "glfw"
   },
   {
     "mc": "26.1.1",
     "track": "unobfuscated",
     "api": "0.155.3+26.1.2",
     "java": 25,
-    "variant": "26",
-    "status": "blocked-26x-input-render"
+    "variant": "261",
+    "lwjgl": "3.4.1",
+    "input": "glfw"
   },
   {
     "mc": "26.1.2",
     "track": "unobfuscated",
     "api": "0.155.3+26.1.2",
     "java": 25,
-    "variant": "26",
-    "status": "blocked-26x-input-render"
+    "variant": "261",
+    "lwjgl": "3.4.1",
+    "input": "glfw"
   },
   {
     "mc": "26.2",
     "track": "unobfuscated",
     "api": "0.161.0+26.2",
     "java": 25,
-    "variant": "26",
-    "status": "blocked-26x-input-render"
+    "variant": "261",
+    "lwjgl": "3.4.1",
+    "input": "glfw"
   },
   {
     "mc": "26.3",
@@ -119,6 +123,7 @@
     "api": "0.168.0+26.3",
     "java": 25,
     "variant": "26",
-    "status": "blocked-26x-input-render"
+    "lwjgl": "3.4.3",
+    "input": "sdl"
   }
 ]

@@ -1,12 +1,9 @@
 package com.oneportal.client;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.client.Camera;
-import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
@@ -22,7 +19,6 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3fc;
-import org.lwjgl.glfw.GLFW;
 
 /**
  * Litematica-style selection with a camera raycast.
@@ -36,8 +32,6 @@ public final class SelectionHandler {
 	/** Long enough to select the far corner of a 257x257 area from the opposite corner. */
 	private static final double SELECTION_REACH = 512.0D;
 
-	private static KeyMapping corner1Key;
-	private static KeyMapping corner2Key;
 	private static boolean lastRight;
 	private static boolean lastLeft;
 
@@ -45,14 +39,7 @@ public final class SelectionHandler {
 	}
 
 	public static void register() {
-		corner1Key = KeyBindingHelper.registerKeyBinding(new KeyMapping(
-			"key.oneportal.corner1", InputConstants.Type.KEYSYM,
-			GLFW.GLFW_KEY_LEFT_BRACKET, KeyMappings.CATEGORY
-		));
-		corner2Key = KeyBindingHelper.registerKeyBinding(new KeyMapping(
-			"key.oneportal.corner2", InputConstants.Type.KEYSYM,
-			GLFW.GLFW_KEY_RIGHT_BRACKET, KeyMappings.CATEGORY
-		));
+		InputCompat.init();
 
 		UseBlockCallback.EVENT.register(SelectionHandler::cancelUse);
 		AttackBlockCallback.EVENT.register(SelectionHandler::cancelAttack);
@@ -84,14 +71,14 @@ public final class SelectionHandler {
 	private static void tick(Minecraft client) {
 		LocalPlayer player = client.player;
 		ClientLevel level = client.level;
-		boolean active = player != null && level != null && client.screen == null
+		boolean active = player != null && level != null && !InputCompat.screenOpen(client)
 			&& ToolSettings.isTool(player.getMainHandItem());
 
-		// Read the raw GLFW button state instead of MouseHandler#isXxxPressed: free-camera /
-		// input mods may cancel MouseHandler.onPress before it updates those fields.
-		long window = client.getWindow().handle();
-		boolean right = active && GLFW.glfwGetMouseButton(window, GLFW.GLFW_MOUSE_BUTTON_RIGHT) == GLFW.GLFW_PRESS;
-		boolean left = active && GLFW.glfwGetMouseButton(window, GLFW.GLFW_MOUSE_BUTTON_LEFT) == GLFW.GLFW_PRESS;
+		// Read raw mouse state instead of MouseHandler#isXxxPressed: free-camera / input mods may
+		// cancel MouseHandler.onPress before it updates those fields. InputCompat hides the
+		// GLFW/SDL difference.
+		boolean right = active && InputCompat.mouseButton(client, true);
+		boolean left = active && InputCompat.mouseButton(client, false);
 		if (right && !lastRight) {
 			if (player.isShiftKeyDown()) {
 				Selection.clear();
@@ -106,12 +93,12 @@ public final class SelectionHandler {
 		lastRight = right;
 		lastLeft = left;
 
-		if (player != null && level != null && client.screen == null
+		if (player != null && level != null && !InputCompat.screenOpen(client)
 			&& ToolSettings.isTool(player.getMainHandItem())) {
-			while (corner1Key.consumeClick()) {
+			while (InputCompat.consumeCorner1()) {
 				select(client, player, level, 1);
 			}
-			while (corner2Key.consumeClick()) {
+			while (InputCompat.consumeCorner2()) {
 				select(client, player, level, 2);
 			}
 		}

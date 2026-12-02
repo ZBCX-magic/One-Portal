@@ -11,20 +11,19 @@ mapfile -t entries < <(python3 - <<'PY'
 import json
 from pathlib import Path
 for v in json.loads(Path('versions/versions.json').read_text()):
-    print('\t'.join(str(v.get(k, '')) for k in ('mc', 'track', 'api', 'java', 'variant', 'status')))
+    print('\t'.join(str(v.get(k, '')) for k in ('mc', 'track', 'api', 'java', 'variant', 'lwjgl', 'input')))
 PY
 )
 
 for entry in "${entries[@]}"; do
-  IFS=$'\t' read -r mc track api java variant status <<< "$entry"
-  if [[ -n "$status" ]]; then
-    echo "SKIP: $mc ($status)"
-    continue
-  fi
+  IFS=$'\t' read -r mc track api java variant lwjgl input <<< "$entry"
   echo "=== $mc ($track, Java $java) ==="
   args=(:${track}:build -Ptrack="$track" -Pmc_version="$mc" -Pfabric_api_version="$api" -Pjava_release="$java")
   if [[ -n "$variant" ]]; then
     args+=(-Pvariant="$variant")
+  fi
+  if [[ -n "$lwjgl" ]]; then
+    args+=(-Plwjgl_version="$lwjgl" -Pinput_api="$input")
   fi
   if ! ./gradlew "${args[@]}" --no-configuration-cache --console=plain > "build/logs/$mc.log" 2>&1; then
     echo "FAILED: $mc (see build/logs/$mc.log)"
