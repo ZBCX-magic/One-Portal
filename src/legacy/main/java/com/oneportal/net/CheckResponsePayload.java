@@ -1,6 +1,7 @@
 package com.oneportal.net;
 
 import com.oneportal.OnePortalMod;
+import com.oneportal.common.PortalBox;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -15,7 +16,10 @@ public record CheckResponsePayload(
 	int sourceBlockCount,
 	int distinctTargets,
 	boolean truncated,
-	List<Entry> entries
+	List<Entry> entries,
+	List<Box> removeSources,
+	List<Box> extraTargets,
+	Box keepTarget
 ) implements CustomPacketPayload {
 	public static final int STATUS_OK = 0;
 	public static final int STATUS_NO_PORTALS = 1;
@@ -45,6 +49,12 @@ public record CheckResponsePayload(
 				buffer.writeVarInt(entry.dstZ());
 				buffer.writeBoolean(entry.ambiguous());
 			}
+			writeBoxes(buffer, payload.removeSources);
+			writeBoxes(buffer, payload.extraTargets);
+			buffer.writeBoolean(payload.keepTarget != null);
+			if (payload.keepTarget != null) {
+				writeBox(buffer, payload.keepTarget);
+			}
 		},
 		buffer -> {
 			int status = buffer.readVarInt();
@@ -68,17 +78,59 @@ public record CheckResponsePayload(
 					entries.add(new Entry(srcX, srcY, srcZ, hasTarget, dstX, dstY, dstZ, ambiguous));
 				}
 			}
-			return new CheckResponsePayload(status, count, blocks, distinct, truncated, List.copyOf(entries));
+			List<Box> removeSources = readBoxes(buffer);
+			List<Box> extraTargets = readBoxes(buffer);
+			Box keepTarget = buffer.readBoolean() ? readBox(buffer) : null;
+			return new CheckResponsePayload(
+				status, count, blocks, distinct, truncated,
+				List.copyOf(entries), removeSources, extraTargets, keepTarget
+			);
 		}
 	);
 
 	public static CheckResponsePayload status(int status) {
-		return new CheckResponsePayload(status, 0, 0, 0, false, List.of());
+		return new CheckResponsePayload(status, 0, 0, 0, false, List.of(), List.of(), List.of(), null);
 	}
 
 	@Override
 	public CustomPacketPayload.Type<? extends CustomPacketPayload> type() {
 		return TYPE;
+	}
+
+	private static void writeBoxes(RegistryFriendlyByteBuf buffer, List<Box> boxes) {
+		buffer.writeVarInt(boxes.size());
+		for (Box box : boxes) {
+			writeBox(buffer, box);
+		}
+	}
+
+	private static List<Box> readBoxes(RegistryFriendlyByteBuf buffer) {
+		int size = buffer.readVarInt();
+		int max = Math.min(size, 256);
+		List<Box> boxes = new ArrayList<>(max);
+		for (int i = 0; i < size; i++) {
+			Box box = readBox(buffer);
+			if (i < max) {
+				boxes.add(box);
+			}
+		}
+		return List.copyOf(boxes);
+	}
+
+	private static void writeBox(RegistryFriendlyByteBuf buffer, Box box) {
+		buffer.writeVarInt(box.minX());
+		buffer.writeVarInt(box.minY());
+		buffer.writeVarInt(box.minZ());
+		buffer.writeVarInt(box.maxX());
+		buffer.writeVarInt(box.maxY());
+		buffer.writeVarInt(box.maxZ());
+	}
+
+	private static Box readBox(RegistryFriendlyByteBuf buffer) {
+		return new Box(
+			buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt(),
+			buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt()
+		);
 	}
 
 	/**
@@ -92,5 +144,20 @@ public record CheckResponsePayload(
 		int dstX, int dstY, int dstZ,
 		boolean ambiguous
 	) {
+	}
+
+	/** An inclusive box used for the "remove these doors" recommendation. */
+	public record Box(int minX, int minY, int minZ, int maxX, int maxY, int maxZ) {
+		public static Box of(PortalBox box) {
+			return new Box(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ());
+		}
+
+		public String format() {
+			if (this.minX == this.maxX && this.minY == this.maxY && this.minZ == this.maxZ) {
+				return "(" + this.minX + "," + this.minY + "," + this.minZ + ")";
+			}
+			return "(" + this.minX + "," + this.minY + "," + this.minZ + ")..("
+				+ this.maxX + "," + this.maxY + "," + this.maxZ + ")";
+		}
 	}
 }

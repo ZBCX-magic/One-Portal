@@ -85,6 +85,18 @@ public final class CheckResultDisplay {
 			send(player, line.copy().withStyle(entry.hasTarget() ? ChatFormatting.GRAY : ChatFormatting.RED));
 		}
 
+		if (!payload.removeSources().isEmpty() || !payload.extraTargets().isEmpty()) {
+			if (payload.keepTarget() != null) {
+				send(player, ClientMessages.info("oneportal.check.keep.target", Component.literal(payload.keepTarget().format())));
+			}
+			if (!payload.removeSources().isEmpty()) {
+				send(player, ClientMessages.warn("oneportal.check.remove.sources", formatBoxes(payload.removeSources())));
+			}
+			if (!payload.extraTargets().isEmpty()) {
+				send(player, ClientMessages.info("oneportal.check.remove.targets", formatBoxes(payload.extraTargets())));
+			}
+		}
+
 		if (payload.distinctTargets() == 0) {
 			send(player, ClientMessages.error("oneportal.check.verdict.none"));
 		} else if (payload.distinctTargets() == 1 && !hasMissing && !hasAmbiguous) {
@@ -96,6 +108,21 @@ public final class CheckResultDisplay {
 		}
 	}
 
+
+	private static Component formatBoxes(List<CheckResponsePayload.Box> boxes) {
+		StringBuilder text = new StringBuilder();
+		int shown = Math.min(4, boxes.size());
+		for (int i = 0; i < shown; i++) {
+			if (i > 0) {
+				text.append(", ");
+			}
+			text.append(boxes.get(i).format());
+		}
+		if (boxes.size() > shown) {
+			text.append(" +").append(boxes.size() - shown);
+		}
+		return Component.literal(text.toString());
+	}
 
 	private static void send(LocalPlayer player, Component component) {
 		MessageCompat.send(player, component, false);

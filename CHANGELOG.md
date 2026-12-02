@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here.
 
+## 1.0.14
+
+- `check` now recommends which source portals to remove/rebuild: it keeps the destination portal
+  used by the most selected portals and lists every source portal that links elsewhere, has no
+  target, or is internally ambiguous.
+- It also lists the extra destination portals and the coordinates of the target to keep.
+
 ## 1.0.13
 
 - Fixed `where` printing `Y: 2147483647..-2147483648`: the source min/max Y loop was removed

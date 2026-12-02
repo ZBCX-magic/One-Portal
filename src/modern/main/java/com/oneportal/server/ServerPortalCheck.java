@@ -97,6 +97,8 @@ public final class ServerPortalCheck {
 
 		Set<PortalBox> allTargets = new LinkedHashSet<>();
 		List<CheckResponsePayload.Entry> entries = new ArrayList<>();
+		List<Set<PortalBox>> resolvedTargets = new ArrayList<>();
+		List<Boolean> ambiguousSources = new ArrayList<>();
 		boolean truncated = sourcePortals.size() > MAX_ENTRIES;
 		int limit = Math.min(sourcePortals.size(), MAX_ENTRIES);
 
@@ -115,6 +117,8 @@ public final class ServerPortalCheck {
 			}
 
 			boolean ambiguous = targets.size() > 1 || (missing && !targets.isEmpty());
+			resolvedTargets.add(Set.copyOf(targets));
+			ambiguousSources.add(ambiguous);
 			allTargets.addAll(targets);
 			PortalBox shown = targets.isEmpty() ? null : targets.iterator().next();
 			entries.add(new CheckResponsePayload.Entry(
@@ -127,6 +131,46 @@ public final class ServerPortalCheck {
 			));
 		}
 
+		Map<PortalBox, Integer> targetCounts = new HashMap<>();
+		for (Set<PortalBox> targets : resolvedTargets) {
+			for (PortalBox target : targets) {
+				targetCounts.merge(target, 1, Integer::sum);
+			}
+		}
+
+		PortalBox keep = null;
+		int bestCount = -1;
+		for (Map.Entry<PortalBox, Integer> candidate : targetCounts.entrySet()) {
+			if (candidate.getValue() > bestCount || (candidate.getValue() == bestCount && betterBox(candidate.getKey(), keep))) {
+				keep = candidate.getKey();
+				bestCount = candidate.getValue();
+			}
+		}
+
+		List<CheckResponsePayload.Box> removeSources = new ArrayList<>();
+		if (keep == null) {
+			// No destination exists yet: keep the first source portal as the seed, remove the rest.
+			for (int i = 1; i < resolvedTargets.size(); i++) {
+				removeSources.add(CheckResponsePayload.Box.of(sourcePortals.get(i)));
+			}
+		} else {
+			for (int i = 0; i < resolvedTargets.size(); i++) {
+				Set<PortalBox> targets = resolvedTargets.get(i);
+				if (ambiguousSources.get(i) || !targets.contains(keep)) {
+					removeSources.add(CheckResponsePayload.Box.of(sourcePortals.get(i)));
+				}
+			}
+		}
+
+		List<CheckResponsePayload.Box> extraTargets = new ArrayList<>();
+		if (keep != null) {
+			for (PortalBox target : allTargets) {
+				if (!target.equals(keep)) {
+					extraTargets.add(CheckResponsePayload.Box.of(target));
+				}
+			}
+		}
+
 		int sourceBlockCount = sourceIndex.inBox(box).size();
 
 		return new CheckResponsePayload(
@@ -135,7 +179,10 @@ public final class ServerPortalCheck {
 			sourceBlockCount,
 			allTargets.size(),
 			truncated,
-			List.copyOf(entries)
+			List.copyOf(entries),
+			List.copyOf(removeSources),
+			List.copyOf(extraTargets),
+			keep == null ? null : CheckResponsePayload.Box.of(keep)
 		);
 	}
 
@@ -191,6 +238,18 @@ public final class ServerPortalCheck {
 		}
 
 		return best;
+	}
+
+	private static boolean betterBox(PortalBox candidate, PortalBox current) {
+		if (current == null) {
+			return true;
+		}
+		if (candidate.minX() != current.minX()) return candidate.minX() < current.minX();
+		if (candidate.minY() != current.minY()) return candidate.minY() < current.minY();
+		if (candidate.minZ() != current.minZ()) return candidate.minZ() < current.minZ();
+		if (candidate.maxX() != current.maxX()) return candidate.maxX() < current.maxX();
+		if (candidate.maxY() != current.maxY()) return candidate.maxY() < current.maxY();
+		return candidate.maxZ() < current.maxZ();
 	}
 
 	private static PortalBox groupAt(ServerLevel level, PortalPoiIndex index, BlockPos block, Map<Long, PortalBox> cache) {
