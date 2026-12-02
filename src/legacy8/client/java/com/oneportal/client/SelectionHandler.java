@@ -1,12 +1,9 @@
 package com.oneportal.client;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.client.Camera;
-import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
@@ -27,8 +24,7 @@ import org.lwjgl.glfw.GLFW;
 /**
  * Litematica-style selection with a camera raycast.
  *
- * <p>Selection is driven by raw mouse-button polling plus two key bindings, not by the vanilla
- * use/attack events. That makes it work with free-camera mods (the camera is the ray origin) and
+ * <p>Selection is driven by raw mouse-button polling, not by the vanilla use/attack events. That makes it work with free-camera mods (the camera is the ray origin) and
  * with a 512 block range instead of vanilla's ~4.5 block hand reach. The vanilla block use/attack
  * callbacks are only used to cancel the normal block interaction while a blaze rod is held.
  */
@@ -36,8 +32,6 @@ public final class SelectionHandler {
 	/** Long enough to select the far corner of a 257x257 area from the opposite corner. */
 	private static final double SELECTION_REACH = 512.0D;
 
-	private static KeyMapping corner1Key;
-	private static KeyMapping corner2Key;
 	private static boolean lastRight;
 	private static boolean lastLeft;
 
@@ -45,15 +39,6 @@ public final class SelectionHandler {
 	}
 
 	public static void register() {
-		corner1Key = KeyBindingHelper.registerKeyBinding(new KeyMapping(
-			"key.oneportal.corner1", InputConstants.Type.KEYSYM,
-			GLFW.GLFW_KEY_LEFT_BRACKET, "category.oneportal"
-		));
-		corner2Key = KeyBindingHelper.registerKeyBinding(new KeyMapping(
-			"key.oneportal.corner2", InputConstants.Type.KEYSYM,
-			GLFW.GLFW_KEY_RIGHT_BRACKET, "category.oneportal"
-		));
-
 		UseBlockCallback.EVENT.register(SelectionHandler::cancelUse);
 		AttackBlockCallback.EVENT.register(SelectionHandler::cancelAttack);
 		ClientTickEvents.END_CLIENT_TICK.register(SelectionHandler::tick);
@@ -106,15 +91,6 @@ public final class SelectionHandler {
 		lastRight = right;
 		lastLeft = left;
 
-		if (player != null && level != null && client.screen == null
-			&& ToolSettings.isTool(player.getMainHandItem())) {
-			while (corner1Key.consumeClick()) {
-				select(client, player, level, 1);
-			}
-			while (corner2Key.consumeClick()) {
-				select(client, player, level, 2);
-			}
-		}
 	}
 
 	private static void select(Minecraft client, LocalPlayer player, ClientLevel level, int corner) {

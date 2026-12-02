@@ -23,8 +23,7 @@ import org.joml.Vector3fc;
 /**
  * Litematica-style selection with a camera raycast.
  *
- * <p>Selection is driven by raw mouse-button polling plus two key bindings, not by the vanilla
- * use/attack events. That makes it work with free-camera mods (the camera is the ray origin) and
+ * <p>Selection is driven by raw mouse-button polling, not by the vanilla use/attack events. That makes it work with free-camera mods (the camera is the ray origin) and
  * with a 512 block range instead of vanilla's ~4.5 block hand reach. The vanilla block use/attack
  * callbacks are only used to cancel the normal block interaction while a blaze rod is held.
  */
@@ -39,8 +38,6 @@ public final class SelectionHandler {
 	}
 
 	public static void register() {
-		InputCompat.init();
-
 		UseBlockCallback.EVENT.register(SelectionHandler::cancelUse);
 		AttackBlockCallback.EVENT.register(SelectionHandler::cancelAttack);
 		ClientTickEvents.END_CLIENT_TICK.register(SelectionHandler::tick);
@@ -93,15 +90,6 @@ public final class SelectionHandler {
 		lastRight = right;
 		lastLeft = left;
 
-		if (player != null && level != null && !InputCompat.screenOpen(client)
-			&& ToolSettings.isTool(player.getMainHandItem())) {
-			while (InputCompat.consumeCorner1()) {
-				select(client, player, level, 1);
-			}
-			while (InputCompat.consumeCorner2()) {
-				select(client, player, level, 2);
-			}
-		}
 	}
 
 	private static void select(Minecraft client, LocalPlayer player, ClientLevel level, int corner) {

@@ -262,7 +262,7 @@ public final class OnePortalCommand {
 		));
 		source.sendFeedback(ClientMessages.info(
 			"oneportal.cmd.where.range",
-			solved.rangeMinX(), solved.rangeMaxX(), solved.rangeMinZ(), solved.rangeMaxZ(), solved.radius()
+			solved.rangeMinX(), solved.rangeMaxX(), solved.rangeMinZ(), solved.rangeMaxZ()
 		));
 
 		if (solved.yClamped()) {

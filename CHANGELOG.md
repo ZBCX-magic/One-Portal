@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented here.
 
+## 1.0.9
+
+- Removed the `[` / `]` corner key bindings on every Minecraft version.
+- Corner selection is now mouse-only (right click = corner 1, left click = corner 2,
+  sneak + right click = clear). This also removes the Fabric key-binding API usage on 26.x.
+- Removed the `(±radius, shrunk for every entry block)` suffix from the `where` range line.
+- The Y line now says "nearest by Y axis" instead of "not used for linking".
+
 ## 1.0.8
 
 - Portal grouping now splits perpendicular portals by `HORIZONTAL_AXIS` instead of merging any

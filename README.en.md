@@ -27,7 +27,7 @@ This branch builds one jar per exact Minecraft version:
 
 | Minecraft | Jar |
 | --- | --- |
-| 1.21–1.21.8 | `oneportal-<version>-1.0.8.jar` (line outline) |
+| 1.21–1.21.8 | `oneportal-<version>-1.0.9.jar` (line outline) |
 | 1.21.9–1.21.10 | Same jar naming; Fabric removed world-render events, so the outline is a particle line |
 | 1.21.11 | Same jar naming; new `Identifier`/Camera/Fabric world-render API, line outline restored |
 | 26.1–26.2 | Emitted as the same naming; GLFW raw input; Fabric key-binding/world-render APIs are gone, so the outline is a particle line |
@@ -43,7 +43,7 @@ Use the Fabric API version listed in `versions/versions.json` for your Minecraft
 
 Run `./scripts/build-all.sh`, or manually trigger the **build-all** GitHub Actions workflow, only when the full matrix is explicitly requested. Push/PR builds run 1.21 only.
 
-> On 26.x there is no Fabric key-binding API: `[` / `]` are read from raw SDL/GLFW state and cannot be changed in the vanilla controls screen. The camera ray is still 512 blocks and works with free-camera mods. Fabric removed world-render events on 1.21.9/10 and 26.x, so those builds use a particle line outline.
+> On 26.x there is no Fabric key-binding API, so the mod no longer provides any keyboard shortcuts. The camera ray is still 512 blocks and works with free-camera mods. Fabric removed world-render events on 1.21.9/10 and 26.x, so those builds use a particle line outline.
 
 ## Requirements
 
@@ -59,7 +59,7 @@ Run `./scripts/build-all.sh`, or manually trigger the **build-all** GitHub Actio
 ## Installation
 
 1. Install Fabric Loader for the Minecraft version matching your jar.
-2. Put the matching [Fabric API](https://modrinth.com/mod/fabric-api) and `oneportal-<version>-1.0.8.jar` into `mods/`.
+2. Put the matching [Fabric API](https://modrinth.com/mod/fabric-api) and `oneportal-<version>-1.0.9.jar` into `mods/`.
 3. For `/oneportal check`, install the mod on the server as well. `/oneportal where` works
    with only the client mod.
 
@@ -69,7 +69,6 @@ Hold the **tool** (a blaze rod by default; change it with `/oneportal tool`):
 
 - Right click a block: corner 1 (a **yellow single-block outline** appears immediately)
 - Left click a block: corner 2 (the complete selection turns **orange**)
-- `[` / `]`: corner 1 / corner 2 (rebindable)
 - `check` also compares the horizontal portal axes (X/Z). A perpendicular target still links in
   vanilla, but the exit position is rotated/offset, so it is not reported as fully correct.
 - `where` shows the selection's axis and warns when X and Z portals are mixed, because one target
@@ -115,8 +114,8 @@ uses the full scaled footprint of each portal, not just its centre. A 257 x 257 
 example, has a 32 x 32 scaled footprint and only one destination block can cover all of it.
 
 - `where`: computes the intersection of all per-portal search squares and recommends a block inside
-  it. Y is a suggestion based on the source portals' Y, clamped to the destination build height;
-  Y does not affect link eligibility.
+  it. Y is a suggestion based on the source portals' Y, clamped to the destination build height; Y also
+  participates in the nearest-candidate distance ordering.
 - `check`: reads portal POIs server-side, finds the nearest destination portal for a grid of entry
   points (up to 17 x 17 x 3 Y levels per portal), and reports whether they share one destination.
 
@@ -135,17 +134,26 @@ example, has a 32 x 32 scaled footprint and only one destination block can cover
 - The destination terrain cannot be checked without loading chunks; the recommended Y is only a
   suggestion and may need adjusting.
 - Existing destination portals may be closer to some entry points; use `check`.
-- Chat/UI text is currently Chinese.
+- Chat/UI text follows the client language; `en_us` and `zh_cn` are included.
 
 ## Building
 
 Gradle needs JDK **25** (Fabric Loom 1.19); the mod is compiled for Java 21.
 
+Normal changes build 1.21 only:
+
 ```bash
-./gradlew build      # build/libs/oneportal-<version>.jar
-./gradlew runClient
-./gradlew runServer  # put eula=true in run/eula.txt first
+./scripts/build-1.21.sh
+# build/releases/oneportal-1.21-1.0.9.jar
 ```
+
+The full 17-version matrix is built only on explicit request:
+
+```bash
+./scripts/build-all.sh
+```
+
+The branch has no `runClient` / `runServer` dev runs; test in a launcher.
 
 The Gradle wrapper points at the official Gradle distribution; swap it for a mirror if needed.
 

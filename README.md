@@ -23,7 +23,7 @@ Minecraft **1.21–26.3** / Fabric 模组。用烈焰棒框选一片区域后，
 
 | Minecraft | jar |
 | --- | --- |
-| 1.21、1.21.1、1.21.2、1.21.3、1.21.4、1.21.5、1.21.6、1.21.7 | `oneportal-<版本>-1.0.8.jar` |
+| 1.21、1.21.1、1.21.2、1.21.3、1.21.4、1.21.5、1.21.6、1.21.7 | `oneportal-<版本>-1.0.9.jar` |
 | 1.21.8 | 同上（`renderLineBox` 改为手动画线） |
 | 1.21.9、1.21.10 | 同上（Fabric 移除世界渲染事件，轮廓改为粒子点线） |
 | 1.21.11 | 同上（`Identifier`、新 Camera/渲染、Fabric 新世界渲染事件） |
@@ -40,7 +40,7 @@ Minecraft **1.21–26.3** / Fabric 模组。用烈焰棒框选一片区域后，
 
 只有明确要求“构建全部版本”时才运行 `./scripts/build-all.sh`，或手动触发 GitHub Actions 的 **build-all** 工作流；普通 push/PR 只跑 1.21。
 
-> 26.x 没有 Fabric 按键 API，`[` / `]` 由 SDL/GLFW 原始状态轮询固定读取，**不能在原版按键设置里改键**；鼠标/相机射线仍是 512 格，自由相机可用。1.21.9/10 和 26.x 的世界渲染事件被移除，选区轮廓改为**粒子点线**。
+> 26.x 没有 Fabric 按键 API，因此**不再提供任何快捷键**；鼠标/相机射线仍是 512 格，自由相机可用。1.21.9/10 和 26.x 的世界渲染事件被移除，选区轮廓改为**粒子点线**。
 
 ## 环境
 
@@ -57,13 +57,13 @@ Minecraft **1.21–26.3** / Fabric 模组。用烈焰棒框选一片区域后，
 ## 安装
 
 1. 安装你下载的 jar 所对应 Minecraft 版本的 Fabric Loader。
-2. 把该版本对应的 [Fabric API](https://modrinth.com/mod/fabric-api) 和 `oneportal-<版本>-1.0.8.jar` 放进 `mods/`。
+2. 把该版本对应的 [Fabric API](https://modrinth.com/mod/fabric-api) 和 `oneportal-<版本>-1.0.9.jar` 放进 `mods/`。
 3. 只在客户端装也可以使用 `where`；要用 `check`，服务端也要装同一个 jar。
 
 ## 使用
 
 1. 主手拿着**烈焰棒**（默认工具；可用 `/oneportal tool` 改成别的物品）。
-2. **右键**一个方块 → 记录角 1；**左键**另一个方块 → 记录角 2；也可以按 **`[`** / **`]`**（按键设置里可改）。
+2. **右键**一个方块 → 记录角 1；**左键**另一个方块 → 记录角 2。
    角 1 会立刻显示**黄色单格框**；两个角都选好后变成**橙色完整 3D 框**。
 3. 输入命令：
 
@@ -84,7 +84,7 @@ Minecraft **1.21–26.3** / Fabric 模组。用烈焰棒框选一片区域后，
 - 工具开关和自定义工具会保存到 `config/oneportal.json`，重启后保持。
 - 游戏内命令、动作栏和检查结果跟随客户端语言；内置 **en_us** / **zh_cn**。
 - 手持选区工具时（默认烈焰棒），右键不会触发方块交互、左键也不会破坏方块，两个键都专用于选区（和 Litematica 的工具物品类似）。
-- 鼠标按键是**直接轮询 GLFW 状态**的，不依赖原版交互事件；自由相机下也可以用 `[` / `]` 键选。
+- 鼠标按键是**直接轮询原始鼠标状态**的，不依赖原版交互事件；自由相机下也可以用鼠标选。
 - 选区射线从**摄像机**（`GameRenderer.getMainCamera()`）发出，范围 **512 格**，所以自由相机下也能选，
   并且不受原版约 4.5 格手长限制；射线仍然只命中已加载区块，不会强制加载。
 - 选区是 3D 的，两个角的 Y 都会记录；扫描传送门时严格按选区的 Y 范围过滤。
@@ -167,24 +167,28 @@ Minecraft **1.21–26.3** / Fabric 模组。用烈焰棒框选一片区域后，
 - 目标维度已有别的门时，新门可能不是“最近的门”；请用 `check` 验证。
 - 服务端 POI 是只读快照：如果某个区块从未保存过 POI（例如门刚建好但世界还没保存就异常退出），结果可能偏差。
 
-## 构建与运行
+## 构建
+
+日常只构建 1.21：
 
 ```bash
-# 构建（产物 build/libs/oneportal-1.0.8.jar）
-./gradlew build
-
-# 开发客户端 / 服务端
-./gradlew runClient
-./gradlew runServer
+./scripts/build-1.21.sh
+# 产物：build/releases/oneportal-1.21-1.0.9.jar
 ```
 
-> 首次跑 `runServer` 需要在 `run/eula.txt` 里写 `eula=true`（与普通 Fabric 开发环境相同）。
+只有明确要求全量时才构建 17 个版本：
+
+```bash
+./scripts/build-all.sh
+```
+
+> 本分支没有配置 `runClient` / `runServer` 开发运行；请在启动器里测试。
 > 如果下载依赖慢，可以按需把 `gradle/wrapper/gradle-wrapper.properties` 里的 Gradle 地址换成自己的镜像。
 
 ## 目录
 
 ```text
-src/main/java/com/oneportal/
+src/legacy/main/java/com/oneportal/   1.21–1.21.10 / 26.x 公共源码（modern 另有副本）
   OnePortalMod.java              双端入口：注册 payload + 服务端接收器
   common/PortalBox.java             纯 Java 的方块包围盒
   common/PortalMath.java            纯 Java 的链接范围/推荐点计算（可单测）
@@ -194,25 +198,25 @@ src/main/java/com/oneportal/
   net/CheckResponsePayload.java     S2C：每个门的检查结果
   server/PortalPoiIndex.java        只读 POI 索引（不加载区块）
   server/ServerPortalCheck.java     双端检查实现
-src/client/java/com/oneportal/client/
-  OnePortalModClient.java        客户端入口
+src/legacy7|legacy2|legacy8|legacy9/client/java/com/oneportal/client/  按版本选择的客户端实现
+  OnePortalModClient.java        客户端入口（主源码）
   Selection.java                    选区状态（跨维度保留）
   SelectionHandler.java             烈焰棒右键=角1 / 左键=角2 / 潜行右键清除
   SelectionRenderer.java            橙色线框
   OnePortalCommand.java          /oneportal where|check|help|clear|enable|disable|tool
   CheckResultDisplay.java           检查结果排版
-src/main/resources/fabric.mod.json  模组元数据
+src/common/resources/fabric.mod.json  模组元数据（processResources 展开版本）
 ```
 
 ## 验证
 
-- `./gradlew build` → BUILD SUCCESSFUL，产出 `build/libs/oneportal-1.0.8.jar`。
+- `./scripts/build-1.21.sh` → BUILD SUCCESSFUL，产出 `build/releases/oneportal-1.21-1.0.9.jar`。
 - `common/PortalMath` 有独立的纯 JDK 断言测试（`tools/MathCheck.java`），覆盖 257/33、整扇门 footprint（含 257×257 门面只剩单点）、Y 建议和推荐点：
 
   ```bash
   javac -d /tmp/plmathcheck \
-    src/main/java/com/oneportal/common/PortalBox.java \
-    src/main/java/com/oneportal/common/PortalMath.java \
+    src/legacy/main/java/com/oneportal/common/PortalBox.java \
+    src/legacy/main/java/com/oneportal/common/PortalMath.java \
     tools/MathCheck.java
   java -cp /tmp/plmathcheck MathCheck
   ```
