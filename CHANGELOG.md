@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented here.
 
+## 1.0.10
+
+- Fixed `where` crashing with `No height method found on net.minecraft.class_2818` on 1.21.x.
+  Height/section access is now direct per version (old names for 1.21–1.21.7, new names for
+  1.21.8+), instead of reflecting on official method names that do not exist at runtime.
+- 26.1/26.2 camera lookup also resolves by method descriptor to avoid the same intermediary-name
+  reflection problem.
+
 ## 1.0.9
 
 - Removed the `[` / `]` corner key bindings on every Minecraft version.
