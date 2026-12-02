@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented here.
 
+## 1.0.13
+
+- Fixed `where` printing `Y: 2147483647..-2147483648`: the source min/max Y loop was removed
+  together with the old orientation block. The loop is restored.
+
 ## 1.0.12
 
 - Vanilla portal linking does not test orientation. Removed the orientation warning/verdict from

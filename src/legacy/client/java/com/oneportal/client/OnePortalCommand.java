@@ -224,6 +224,10 @@ public final class OnePortalCommand {
 
 		int sourceMinY = Integer.MAX_VALUE;
 		int sourceMaxY = Integer.MIN_VALUE;
+		for (PortalBox portal : scan.portals()) {
+			sourceMinY = Math.min(sourceMinY, portal.minY());
+			sourceMaxY = Math.max(sourceMaxY, portal.maxY());
+		}
 
 		if (!solved.feasible()) {
 			source.sendFeedback(ClientMessages.info(summary));
