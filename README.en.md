@@ -13,43 +13,57 @@
 
 A Fabric mod for Minecraft **1.21–26.3** that plans Nether portal links.
 
-Select an area, then ask:
+Select an area and ask:
 
 - **Where should I build one portal so every portal in this area links to it?**
 - **Do all portals in this area already link to the same portal on the other side?**
 
-The first question is answered fully client-side. The second needs the mod on both the client and
-the server, and never force-loads chunks.
+The first question is answered fully client-side. The second needs the mod on both sides and never
+force-loads chunks.
 
 ## Multi-version
 
-This branch builds one jar per exact Minecraft version:
+The source supports 17 exact releases, one jar each:
 
-| Minecraft | Jar |
+| Minecraft | Outline / input |
 | --- | --- |
-| 1.21–1.21.8 | `oneportal-<version>-1.0.19.jar` (line outline) |
-| 1.21.9–1.21.10 | Same jar naming; Fabric removed world-render events, so the outline is a particle line |
-| 1.21.11 | Same jar naming; new `Identifier`/Camera/Fabric world-render API, line outline restored |
-| 26.1–26.2 | Emitted as the same naming; GLFW raw input; Fabric key-binding/world-render APIs are gone, so the outline is a particle line |
-| 26.3 | Same naming; SDL3 raw input; particle line outline |
-
-Use the Fabric API version listed in `versions/versions.json` for your Minecraft version.
+| 1.21–1.21.1 | Line outline; GLFW mouse |
+| 1.21.2–1.21.7 | Line outline; GLFW mouse |
+| 1.21.8 | Manual line outline; GLFW mouse |
+| 1.21.9–1.21.10 | Particle line (Fabric removed world-render events); GLFW mouse |
+| 1.21.11 | Line outline (new `Identifier`/Camera/Fabric world-render API); GLFW mouse |
+| 26.1–26.2 | Particle line; raw GLFW mouse |
+| 26.3 | Particle line; raw SDL3 mouse |
 
 **Normal changes build 1.21 only**:
 
 ```bash
 ./scripts/build-1.21.sh
+# current artifact: build/releases/oneportal-1.21-1.0.19.jar
 ```
 
-Run `./scripts/build-all.sh`, or manually trigger the **build-all** GitHub Actions workflow, only when the full matrix is explicitly requested. Push/PR builds run 1.21 only.
+Run `./scripts/build-all.sh`, or manually trigger the **build-all** GitHub Actions workflow, only
+when the full matrix is explicitly requested. Push/PR builds run 1.21 only. The Fabric API version
+for each Minecraft version is listed in `versions/versions.json`.
 
-> On 26.x there is no Fabric key-binding API, so the mod no longer provides any keyboard shortcuts. The camera ray is still 512 blocks and works with free-camera mods. Fabric removed world-render events on 1.21.9/10 and 26.x, so those builds use a particle line outline.
+> Only the 1.21 **1.0.19** jar is currently built. The source for the other versions is updated, but
+> their 1.0.19 jars are produced only by a full build.
+
+### Shortcuts
+
+**No version provides keyboard shortcuts.** Selection is mouse-only:
+
+- Right click: corner 1
+- Left click: corner 2
+- Sneak + right click: clear
+
+26.x has no Fabric key-binding API; 1.21.x also registers no keys.
 
 ## Requirements
 
 | Item | Version |
 | --- | --- |
-| Minecraft | 1.21–26.3, separate jar per version |
+| Minecraft | 1.21–26.3, one jar per version |
 | Fabric Loader | 0.20.1+ |
 | Fabric API | Matching version from `versions/versions.json` |
 | Java | 21+ for 1.21.x; 25+ for 26.x |
@@ -59,90 +73,133 @@ Run `./scripts/build-all.sh`, or manually trigger the **build-all** GitHub Actio
 ## Installation
 
 1. Install Fabric Loader for the Minecraft version matching your jar.
-2. Put the matching [Fabric API](https://modrinth.com/mod/fabric-api) and `oneportal-<version>-1.0.19.jar` into `mods/`.
-3. For `/oneportal check`, install the mod on the server as well. `/oneportal where` works
-   with only the client mod.
+2. Put the matching [Fabric API](https://modrinth.com/mod/fabric-api) and
+   `oneportal-<version>-1.0.19.jar` into `mods/`.
+3. For `/oneportal check`, install the mod on the server too. `/oneportal where` works with only
+   the client mod.
 
 ## Usage
 
 Hold the **tool** (a blaze rod by default; change it with `/oneportal tool`):
 
-- Right click a block: corner 1 (a **yellow single-block outline** appears immediately)
+- Right click a block: corner 1 (a **yellow single-block outline** appears)
 - Left click a block: corner 2 (the complete selection turns **orange**)
-- Portal groups require the complete box, horizontal axis, and plane coordinate: an X-axis portal
-  shares one Z, a Z-axis portal shares one X. Physically distinct portals touching front-to-back or
-  side-to-side are not merged.
-- Vanilla linking does **not** test orientation: `check` only asks whether every selected portal's
-  nearest destination is the same door. A perpendicular target only changes the exit position; it
-  is not a linking failure.
-- Entry positions use **block centres**: a 33x33 Nether portal spans exactly 256 blocks and can be
-  covered by one target. The old block-edge math counted 264 and produced a false "cannot cover".
-- `check` and `where` end with a note that players and mobs have different portal search ranges;
-  a player may still link differently, so treat the mob result as the reference.
 - Sneak + right click: clear
 
 The tool state and custom tool are stored in `config/oneportal.json` and persist across restarts.
 All in-game messages follow the client language; **en_us** and **zh_cn** are included.
 
-While the selection tool is held (blaze rod by default), right/left click do not trigger the
-normal block interaction/breaking.
+While the selection tool is held, right/left click do not trigger normal block interaction or
+breaking.
 
-The selection ray is cast from the **camera**, not the player's hand. It reaches 512 blocks and works
-with free-camera mods; it only hits chunks the client has already loaded.
+The selection ray is cast from the **camera**, not the player's hand. It reaches 512 blocks and
+works with free-camera mods; it only hits chunks the client has already loaded.
 
 Commands (`/plink` is an alias):
 
 | Command | Description |
 | --- | --- |
 | `/oneportal where` | Find the recommended destination portal position. The player must be in the selection dimension. |
-| `/oneportal check` | Ask the server which destination portal each selected portal currently uses, whether they share one target, and which extra destination portals must be removed. Works across dimensions when the mod is on both sides. |
+| `/oneportal check` | Ask the server which destination portal each selected portal uses, whether they share one target, and which **extra destination portals must be removed**. Works across dimensions with the mod on both sides. |
 | `/oneportal clear` | Clear the selection |
 | `/oneportal help` | List all commands and what they do |
 | `/oneportal enable` | Enable the selection tool |
-| `/oneportal disable` | Disable selection input (the current selection is kept) |
+| `/oneportal disable` | Disable selection input; the current selection is kept |
 | `/oneportal tool [hand\|reset\|<item id>]` | Show or change the tool; `hand` uses the held item, `reset` restores the blaze rod |
 
-Selections are 3D and are kept when changing dimensions. `where` needs the selection's dimension to
-be loaded on the client; `check` can run from either dimension.
+- Portal groups require the complete box, horizontal axis, and plane coordinate: an X-axis portal
+  shares one Z, a Z-axis portal shares one X. Physically distinct portals touching front-to-back or
+  side-to-side are not merged.
+- Vanilla linking does **not** test orientation: `check` only asks whether every selected portal's
+  nearest destination is the same door. A perpendicular target changes the exit position, not the
+  link eligibility.
+- Entry positions use **block centres**: a 33x33 Nether portal spans exactly 256 blocks and can be
+  covered by one target. Block-edge math produced 264 and a false "cannot cover".
+- `check` and `where` end with a note that players and mobs use different portal search ranges; a
+  player may still link differently, so treat the mob result as the reference.
+- Selections are 3D and are kept when changing dimensions. `where` needs the selection's dimension
+  loaded on the client; `check` can run from either dimension.
+
+### `check` output
+
+A successful check looks like:
+
+```text
+[OnePortal] Check: 3 portals (15 blocks) -> 2 targets
+[OnePortal] #1 (0,64,0) -> (1,64,0)
+[OnePortal] #2 (16,64,0) -> (17,64,0)
+[OnePortal] #3 (32,64,0) -> (1,64,0)
+[OnePortal] Keep destination portal: (1,64,0)
+[OnePortal] Extra destination portals (must be removed): (17,64,0)
+[OnePortal] Note: players and mobs use different portal search ranges; a player may still link
+  differently. Treat the mob result as the reference.
+```
+
+- The kept destination is the one selected by the most source portals.
+- The other destinations are listed as **must be removed**; run `check` again after removal.
+- The old "source portals to remove/rebuild" line is gone.
+- The entry list is capped at 4 displayed rows.
+
+### `where` output
+
+```text
+[OnePortal] 2 connected portals (6 blocks) -> Nether, recommended (16, 64, 0)
+[OnePortal] Allowed X[16..16] Z[0..0]
+[OnePortal] Y: source 64..66 -> suggested 64 (nearest by Y axis)
+[OnePortal] Note: players and mobs use different portal search ranges; a player may still link
+  differently. Treat the mob result as the reference.
+```
+
+The recommendation is a geometric point only; it does not guarantee that the destination terrain
+can hold a portal there. `createPortal` may place the actual portal nearby.
 
 ## How it works
 
-Vanilla 1.21 (`PortalForcer#findClosestPortalPosition`) searches for a Nether portal POI in a square
-of **16** blocks when the destination is the Nether and **128** blocks when it is the Overworld. The
-square is measured in X/Z only; Y is only used to order candidates by 3D distance. With the 8:1
-coordinate scale this gives the familiar **257 blocks in the Overworld / 33 blocks in the Nether**
-limit for portals that can share one destination.
+From 1.21 `NetherPortalBlock#getPortalDestination` / `PortalForcer#findClosestPortalPosition`:
 
-The important detail is that **every block of a portal is a possible entry point**. OnePortal
-uses the full scaled footprint of each portal, not just its centre. A 257 x 257 portal plane, for
-example, has a 32 x 32 scaled footprint and only one destination block can cover all of it.
+1. Coordinates scale by `DimensionType.getTeleportationScale`: Overworld → Nether ×1/8, Nether →
+   Overworld ×8.
+2. Search radius: **16** when the destination is the Nether, **128** when it is the Overworld.
+3. The square is X/Z only; Y is not a filter. Candidates are ordered by `distSqr`, then lower Y.
+4. Every portal block is a `PoiTypes.NETHER_PORTAL` POI; one block inside the square is enough.
+5. With the 8:1 scale, centres about 257 (Overworld) / 33 (Nether) apart can share a door; because
+   every block of a portal can be an entry point, the usable range shrinks as the portal grows.
 
-- `where`: computes the intersection of all per-portal search squares and recommends a block inside
-  it. Y is a suggestion based on the source portals' Y, clamped to the destination build height; Y also
-  participates in the nearest-candidate distance ordering.
-- `check`: reads portal POIs server-side, finds the nearest destination portal for a grid of entry
-  points (up to 17 x 17 x 3 Y levels per portal), and reports whether they share one destination.
+OnePortal's model:
 
-### No extra chunk loading
+- `where` scales the centre of every portal block and intersects their search squares. A 33x33
+  Nether portal spans 256 blocks.
+- `check` samples up to 17x17 X/Z points × 3 Y levels per portal, then applies the vanilla nearest
+  rule.
+- Destination identity uses the complete box + axis + plane, not only one block coordinate.
 
-- The client scanner only calls `getChunk` for chunks where `hasChunk(...)` is already true.
-- The server check does not call `ensureLoadedAndValid` (which would request chunks at
-  `ChunkStatus.EMPTY`). It reads POI records via `PoiManager` and only reads block states for loaded
-  chunks. It creates no portal tickets and never triggers a teleport.
+### Differences from vanilla
 
-## Limitations
+- **Block centres vs entity position**: vanilla uses the entity's continuous position. With strict
+  continuous positions, the outer edge of a 33-wide Nether portal can still map elsewhere. The mod
+  uses a per-block-centre model, not sub-block positions.
+- **No chunk loading**: vanilla calls `ensureLoadedAndValid`; this mod never does. POIs in unloaded
+  chunks may be missing or stale.
+- **`check` is sampled**: 17x17x3 is not exhaustive.
+- **Destination grouping**: the mod uses axis + plane + connectivity; normal portals match vanilla's
+  rectangle, unusual/large portals may not.
+- **`where` target**: vanilla `createPortal` searches near the target; the recommended point may not
+  equal the final portal block.
 
-- Only Overworld <-> Nether.
-- `where` needs the selected chunks loaded on the client; otherwise it refuses instead of returning
-  a partial answer.
-- The destination terrain cannot be checked without loading chunks; the recommended Y is only a
-  suggestion and may need adjusting.
+## Known limits
+
+- Overworld ↔ Nether only; other dimensions are rejected.
+- Client selection: at most 1024 XZ chunk columns (about 512x512 blocks); no 3D volume cap. Y can span
+  the full height; empty sections are skipped.
+- Server `check`: X/Z span 512, Y span 384, at most 256 entries.
+- Server portal grouping margin is 512 blocks, so 33x33 and 257x257 doors are not cut down to a
+  21-block box.
+- Destination terrain cannot be checked without loading chunks; the recommended Y is clamped to the
+  build height but still needs a real space check.
 - Existing destination portals may be closer to some entry points; use `check`.
-- Chat/UI text follows the client language; `en_us` and `zh_cn` are included.
+- Server POIs are a read-only snapshot; a portal whose POI was never saved can give a stale result.
 
 ## Building
-
-Gradle needs JDK **25** (Fabric Loom 1.19); the mod is compiled for Java 21.
 
 Normal changes build 1.21 only:
 
@@ -151,15 +208,55 @@ Normal changes build 1.21 only:
 # build/releases/oneportal-1.21-1.0.19.jar
 ```
 
-The full 17-version matrix is built only on explicit request:
+Full 17-version matrix only on explicit request:
 
 ```bash
 ./scripts/build-all.sh
 ```
 
-The branch has no `runClient` / `runServer` dev runs; test in a launcher.
+The branch has no `runClient` / `runServer` dev runs; test in a launcher. If dependency downloads
+are slow, change the Gradle distribution URL to a mirror.
 
-The Gradle wrapper points at the official Gradle distribution; swap it for a mirror if needed.
+## Layout
+
+```text
+src/common/resources/                  fabric.mod.json, language files, icon (shared)
+src/legacy/main/java/com/oneportal/    1.21–1.21.10 common source
+src/modern/main/java/com/oneportal/    1.21.11 / 26.x common source
+src/legacy7|legacy2|legacy8|legacy9/client/   1.21.x version-specific client code
+src/modern211|modern261|modern26/client/      1.21.11 / 26.x version-specific client code
+src/*/main/java/com/oneportal/common/         PortalBox, PortalAxis, PortalMath, PortalGroups, PortalScanner
+src/*/main/java/com/oneportal/server/         PortalPoiIndex, ServerPortalCheck
+src/*/main/java/com/oneportal/net/            payloads
+```
+
+## Verification
+
+- `./scripts/build-1.21.sh` builds `build/releases/oneportal-1.21-1.0.19.jar`.
+- Pure-JDK `PortalMath` assertions (`tools/MathCheck.java`):
+
+  ```bash
+  javac -d /home/zbcx/mods/mathcheck \
+    src/legacy/main/java/com/oneportal/common/PortalAxis.java \
+    src/legacy/main/java/com/oneportal/common/PortalBox.java \
+    src/legacy/main/java/com/oneportal/common/PortalMath.java \
+    tools/MathCheck.java
+  java -cp /home/zbcx/mods/mathcheck MathCheck
+  ```
+
+  Current output:
+
+  ```text
+  MathCheck: all assertions passed
+    overworld 257 span -> 16, 64, 0
+    nether 30 span    -> 8, 64, 128
+    33x33 nether      -> 132, 64, 132
+    giant 257 plane   -> -17, 64, 27 range X[-17..-17] Z[27..27]
+  ```
+
+- Grouping tests cover perpendicular (2 groups) and same-axis front/back (2 groups) portals.
+- Client runtime cannot be tested in the sandbox (GLFW/GLX context creation fails); only per-version
+  compilation and pure logic tests are verified.
 
 ## Contributing
 
