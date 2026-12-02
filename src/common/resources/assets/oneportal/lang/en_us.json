@@ -28,7 +28,6 @@
 	"oneportal.cmd.where.recommend": "%s, recommended %s",
 	"oneportal.cmd.where.range": "Allowed X[%s..%s] Z[%s..%s]",
 	"oneportal.cmd.where.y": "Y: source %s..%s → suggested %s (nearest by Y axis)",
-	"oneportal.cmd.where.y.clamped": "Y: source %s..%s → suggested %s (%s build range %s..%s; adjusted, nearest by Y axis)",
 	"oneportal.cmd.where.truncated_after": "The selection border is not loaded; the portal box may be cut off.",
 	"oneportal.cmd.check.too_large": "Selection XZ is too large; reduce it before checking.",
 	"oneportal.cmd.check.not_installed": "The server does not have OnePortal (or the channel is not registered); cannot run the two-sided check. /oneportal where still works locally.",

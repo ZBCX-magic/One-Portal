@@ -28,7 +28,6 @@
 	"oneportal.cmd.where.recommend": "%s，推荐 %s",
 	"oneportal.cmd.where.range": "允许 X[%s..%s] Z[%s..%s]",
 	"oneportal.cmd.where.y": "Y: 源 %s..%s → 建议 %s（Y轴就近连接）",
-	"oneportal.cmd.where.y.clamped": "Y: 源 %s..%s → 建议 %s（%s可建 %s..%s；已调整，Y轴就近连接）",
 	"oneportal.cmd.where.truncated_after": "选区边缘未加载，门体可能被截断。",
 	"oneportal.cmd.check.too_large": "选区 XZ 范围太大，请缩小后再检查。",
 	"oneportal.cmd.check.not_installed": "服务器没有安装 OnePortal（或未注册通道），无法做双端串门检查；/oneportal where 仍可本地使用。",

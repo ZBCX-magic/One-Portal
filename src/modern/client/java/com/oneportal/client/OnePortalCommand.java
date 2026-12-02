@@ -246,17 +246,9 @@ public final class OnePortalCommand {
 			solved.rangeMinX(), solved.rangeMaxX(), solved.rangeMinZ(), solved.rangeMaxZ()
 		));
 
-		if (solved.yClamped()) {
-			source.sendFeedback(ClientMessages.info(
-				"oneportal.cmd.where.y.clamped",
-				sourceMinY, sourceMaxY, solved.targetY(),
-				destinationName, destinationMinY, destinationMaxY
-			));
-		} else {
-			source.sendFeedback(ClientMessages.info(
-				"oneportal.cmd.where.y", sourceMinY, sourceMaxY, solved.targetY()
-			));
-		}
+		source.sendFeedback(ClientMessages.info(
+			"oneportal.cmd.where.y", sourceMinY, sourceMaxY, solved.targetY()
+		));
 
 		if (scan.truncated()) {
 			source.sendFeedback(ClientMessages.warn("oneportal.cmd.where.truncated_after"));

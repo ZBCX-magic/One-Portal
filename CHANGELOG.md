@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented here.
 
+## 1.0.18
+
+- removed everything in the `where` Y-line parentheses except `Y轴就近连接` / `nearest by Y axis`.
+  The build-height/clamped details and the separate clamped translation are gone.
+
 ## 1.0.17
 
 - Changed the hint to compare portal search ranges only and to treat mobs as the reference;
