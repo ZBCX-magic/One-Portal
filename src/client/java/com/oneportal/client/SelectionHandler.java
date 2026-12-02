@@ -5,7 +5,6 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.Camera;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -96,7 +95,7 @@ public final class SelectionHandler {
 		if (right && !lastRight) {
 			if (player.isShiftKeyDown()) {
 				Selection.clear();
-				bar(player, "选区已清除");
+				bar(player, ClientMessages.warn("oneportal.sel.cleared"));
 			} else {
 				select(client, player, level, 1);
 			}
@@ -121,18 +120,18 @@ public final class SelectionHandler {
 	private static void select(Minecraft client, LocalPlayer player, ClientLevel level, int corner) {
 		BlockPos pos = raycast(client, player, level);
 		if (pos == null) {
-			bar(player, "未瞄准方块（范围 " + (int) SELECTION_REACH + "）");
+			bar(player, ClientMessages.warn("oneportal.sel.no_target", (int) SELECTION_REACH));
 			return;
 		}
 
 		if (corner == 1) {
 			Selection.start(level.dimension(), pos);
-			bar(player, "角1 " + format(pos) + " | 左键/] 角2");
+			bar(player, ClientMessages.info("oneportal.sel.corner1", format(pos)));
 		} else if (!Selection.hasFirst() || !Selection.matches(level.dimension())) {
-			bar(player, "先右键/[ 角1");
+			bar(player, ClientMessages.warn("oneportal.sel.need_corner1"));
 		} else {
 			Selection.finish(pos);
-			bar(player, "已选 " + format(Selection.first()) + " ~ " + format(pos) + " | /plink where");
+			bar(player, ClientMessages.info("oneportal.sel.corner2", format(Selection.first()), format(pos)));
 		}
 	}
 
@@ -147,12 +146,8 @@ public final class SelectionHandler {
 		return hit.getType() == HitResult.Type.MISS ? null : hit.getBlockPos().immutable();
 	}
 
-	private static void bar(LocalPlayer player, String text) {
-		player.displayClientMessage(
-			Component.literal("[OnePortal] ").withStyle(ChatFormatting.GOLD)
-				.append(Component.literal(text).withStyle(ChatFormatting.WHITE)),
-			true
-		);
+	private static void bar(LocalPlayer player, Component message) {
+		player.displayClientMessage(message, true);
 	}
 
 	static String format(BlockPos pos) {

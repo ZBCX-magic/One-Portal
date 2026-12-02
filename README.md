@@ -54,6 +54,7 @@ Minecraft **1.21** / Fabric 模组。用烈焰棒框选一片区域后，计算�
 
 - 潜行 + 右键 = 清除选区。
 - 工具开关和自定义工具会保存到 `config/oneportal.json`，重启后保持。
+- 游戏内命令、动作栏和检查结果跟随客户端语言；内置 **en_us** / **zh_cn**。
 - 手持选区工具时（默认烈焰棒），右键不会触发方块交互、左键也不会破坏方块，两个键都专用于选区（和 Litematica 的工具物品类似）。
 - 鼠标按键是**直接轮询 GLFW 状态**的，不依赖原版交互事件；自由相机下也可以用 `[` / `]` 键选。
 - 选区射线从**摄像机**（`GameRenderer.getMainCamera()`）发出，范围 **512 格**，所以自由相机下也能选，
@@ -141,7 +142,7 @@ Minecraft **1.21** / Fabric 模组。用烈焰棒框选一片区域后，计算�
 ## 构建与运行
 
 ```bash
-# 构建（产物 build/libs/oneportal-1.0.6.jar）
+# 构建（产物 build/libs/oneportal-1.0.7.jar）
 ./gradlew build
 
 # 开发客户端 / 服务端
@@ -177,7 +178,7 @@ src/main/resources/fabric.mod.json  模组元数据
 
 ## 验证
 
-- `./gradlew build` → BUILD SUCCESSFUL，产出 `build/libs/oneportal-1.0.6.jar`。
+- `./gradlew build` → BUILD SUCCESSFUL，产出 `build/libs/oneportal-1.0.7.jar`。
 - `common/PortalMath` 有独立的纯 JDK 断言测试（`tools/MathCheck.java`），覆盖 257/33、整扇门 footprint（含 257×257 门面只剩单点）、Y 建议和推荐点：
 
   ```bash

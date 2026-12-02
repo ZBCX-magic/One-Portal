@@ -22,23 +22,23 @@ public final class CheckResultDisplay {
 
 		switch (payload.status()) {
 			case CheckResponsePayload.STATUS_NO_PORTALS -> {
-				send(player, ClientMessages.error("选区里没有门 POI。"));
+				send(player, ClientMessages.error("oneportal.check.no_portals"));
 				return;
 			}
 			case CheckResponsePayload.STATUS_TOO_LARGE -> {
-				send(player, ClientMessages.error("选区太大（服务端上限 512）。"));
+				send(player, ClientMessages.error("oneportal.check.too_large"));
 				return;
 			}
 			case CheckResponsePayload.STATUS_WRONG_DIMENSION -> {
-				send(player, ClientMessages.error("只支持主世界/下界。"));
+				send(player, ClientMessages.error("oneportal.check.wrong_dimension"));
 				return;
 			}
 			case CheckResponsePayload.STATUS_NO_TARGET_LEVEL -> {
-				send(player, ClientMessages.error("服务端没有目标维度。"));
+				send(player, ClientMessages.error("oneportal.check.no_target_level"));
 				return;
 			}
 			case CheckResponsePayload.STATUS_INTERNAL_ERROR -> {
-				send(player, ClientMessages.error("服务端内部错误。"));
+				send(player, ClientMessages.error("oneportal.check.internal"));
 				return;
 			}
 			default -> {
@@ -53,42 +53,47 @@ public final class CheckResultDisplay {
 			hasAmbiguous |= entry.ambiguous();
 		}
 
-		send(player, ClientMessages.info(
-			"检查: " + payload.sourcePortalCount() + " 门（" + payload.sourceBlockCount()
-				+ " 方块）→ " + payload.distinctTargets() + " 个目标"
-				+ (payload.truncated() ? "（截断）" : "")
-		));
+		Component header = Component.translatable(
+			"oneportal.check.header",
+			payload.sourcePortalCount(), payload.sourceBlockCount(), payload.distinctTargets()
+		);
+		if (payload.truncated()) {
+			header = header.copy().append(Component.translatable("oneportal.check.truncated_suffix"));
+		}
+		send(player, ClientMessages.info(header));
 
 		List<CheckResponsePayload.Entry> entries = payload.entries();
 		for (int i = 0; i < Math.min(entries.size(), MAX_LINES); i++) {
 			CheckResponsePayload.Entry entry = entries.get(i);
-			String source = "(" + entry.srcX() + "," + entry.srcY() + "," + entry.srcZ() + ")";
-			String line;
+			Component source = Component.literal("(" + entry.srcX() + "," + entry.srcY() + "," + entry.srcZ() + ")");
+			Component line;
 			if (entry.hasTarget()) {
-				line = "#" + (i + 1) + " " + source + " → ("
-					+ entry.dstX() + "," + entry.dstY() + "," + entry.dstZ() + ")";
+				Component destination = Component.literal(
+					"(" + entry.dstX() + "," + entry.dstY() + "," + entry.dstZ() + ")"
+				);
+				line = Component.translatable("oneportal.check.entry", i + 1, source, destination);
 				int yDelta = entry.dstY() - entry.srcY();
 				if (Math.abs(yDelta) > 16) {
-					line += " Y差" + yDelta;
+					line = line.copy().append(Component.translatable("oneportal.check.y_delta", yDelta));
 				}
 			} else {
-				line = "#" + (i + 1) + " " + source + " → 新建";
+				line = Component.translatable("oneportal.check.entry.new", i + 1, source);
 			}
 			if (entry.ambiguous()) {
-				line += " ⚠";
+				line = line.copy().append(Component.literal(" ⚠"));
 			}
-			send(player, Component.literal(line).withStyle(entry.hasTarget() ? ChatFormatting.GRAY : ChatFormatting.RED));
-		}
-		if (payload.distinctTargets() == 0) {
-			send(player, ClientMessages.error("❌ 都没有目标门，会各自新建"));
-		} else if (payload.distinctTargets() == 1 && !hasMissing && !hasAmbiguous) {
-			send(player, ClientMessages.info("✅ 都对应同一个目标门"));
-		} else if (payload.distinctTargets() == 1) {
-			send(player, ClientMessages.warn("⚠ 同一目标门，但有门会新建/不稳定"));
-		} else {
-			send(player, ClientMessages.error("❌ 串门: " + payload.distinctTargets() + " 个目标门"));
+			send(player, line.copy().withStyle(entry.hasTarget() ? ChatFormatting.GRAY : ChatFormatting.RED));
 		}
 
+		if (payload.distinctTargets() == 0) {
+			send(player, ClientMessages.error("oneportal.check.verdict.none"));
+		} else if (payload.distinctTargets() == 1 && !hasMissing && !hasAmbiguous) {
+			send(player, ClientMessages.info("oneportal.check.verdict.same"));
+		} else if (payload.distinctTargets() == 1) {
+			send(player, ClientMessages.warn("oneportal.check.verdict.partial"));
+		} else {
+			send(player, ClientMessages.error("oneportal.check.verdict.multi", payload.distinctTargets()));
+		}
 	}
 
 	private static void send(LocalPlayer player, Component component) {

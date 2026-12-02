@@ -49,6 +49,7 @@ Hold the **tool** (a blaze rod by default; change it with `/oneportal tool`):
 - Sneak + right click: clear
 
 The tool state and custom tool are stored in `config/oneportal.json` and persist across restarts.
+All in-game messages follow the client language; **en_us** and **zh_cn** are included.
 
 While the selection tool is held (blaze rod by default), right/left click do not trigger the
 normal block interaction/breaking.

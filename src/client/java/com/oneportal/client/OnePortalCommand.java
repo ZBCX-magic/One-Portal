@@ -72,39 +72,37 @@ public final class OnePortalCommand {
 
 	private static int help(FabricClientCommandSource source) {
 		source.sendFeedback(ClientMessages.info(
-			"命令（/plink 同义） | 工具: " + toolName(ToolSettings.tool())
-				+ (ToolSettings.enabled() ? "（启用）" : "（禁用）")
+			"oneportal.cmd.help.header", toolName(ToolSettings.tool()), state()
 		));
-		helpLine(source, "/oneportal where", "计算选区共用的目标门位置");
-		helpLine(source, "/oneportal check", "双端检查是否串门（可跨维度）");
-		helpLine(source, "/oneportal clear", "清除选区");
-		helpLine(source, "/oneportal enable|disable", "启用/禁用选区工具（禁用后保留选区）");
-		helpLine(source, "/oneportal tool [hand|reset|<物品ID>]", "查看或设置选区工具");
-		helpLine(source, "/oneportal help", "显示本帮助");
+		helpLine(source, "/oneportal where", "oneportal.cmd.help.where");
+		helpLine(source, "/oneportal check", "oneportal.cmd.help.check");
+		helpLine(source, "/oneportal clear", "oneportal.cmd.help.clear");
+		helpLine(source, "/oneportal enable|disable", "oneportal.cmd.help.enable_disable");
+		helpLine(source, "/oneportal tool [hand|reset|<item>]", "oneportal.cmd.help.tool");
+		helpLine(source, "/oneportal help", "oneportal.cmd.help.help");
 		return 1;
 	}
 
-	private static void helpLine(FabricClientCommandSource source, String command, String description) {
+	private static void helpLine(FabricClientCommandSource source, String command, String descriptionKey) {
 		source.sendFeedback(Component.literal("  " + command + "  ").withStyle(ChatFormatting.AQUA)
-			.append(Component.literal(description).withStyle(ChatFormatting.GRAY)));
+			.append(Component.translatable(descriptionKey).withStyle(ChatFormatting.GRAY)));
 	}
 
 	private static int enable(FabricClientCommandSource source) {
 		ToolSettings.setEnabled(true);
-		source.sendFeedback(ClientMessages.info("工具已启用: " + toolName(ToolSettings.tool())));
+		source.sendFeedback(ClientMessages.info("oneportal.cmd.enable", toolName(ToolSettings.tool())));
 		return 1;
 	}
 
 	private static int disable(FabricClientCommandSource source) {
 		ToolSettings.setEnabled(false);
-		source.sendFeedback(ClientMessages.warn("工具已禁用；现有选区保留，/oneportal enable 恢复"));
+		source.sendFeedback(ClientMessages.warn("oneportal.cmd.disable"));
 		return 1;
 	}
 
 	private static int toolStatus(FabricClientCommandSource source) {
 		source.sendFeedback(ClientMessages.info(
-			"工具: " + toolName(ToolSettings.tool()) + " (" + toolId(ToolSettings.tool()) + ") | "
-				+ (ToolSettings.enabled() ? "启用" : "禁用")
+			"oneportal.cmd.tool.status", toolName(ToolSettings.tool()), toolId(ToolSettings.tool()), state()
 		));
 		return 1;
 	}
@@ -112,7 +110,7 @@ public final class OnePortalCommand {
 	private static int toolHand(FabricClientCommandSource source) {
 		ItemStack held = source.getPlayer().getMainHandItem();
 		if (held.isEmpty()) {
-			source.sendError(ClientMessages.error("主手没有物品。"));
+			source.sendError(ClientMessages.error("oneportal.cmd.tool.empty_hand"));
 			return 0;
 		}
 		setTool(source, held.getItem());
@@ -127,7 +125,7 @@ public final class OnePortalCommand {
 	private static int toolSet(FabricClientCommandSource source, ResourceLocation id) {
 		Item item = BuiltInRegistries.ITEM.get(id);
 		if (item == null || item == Items.AIR) {
-			source.sendError(ClientMessages.error("不是有效物品: " + id));
+			source.sendError(ClientMessages.error("oneportal.cmd.tool.invalid", id));
 			return 0;
 		}
 		setTool(source, item);
@@ -136,10 +134,11 @@ public final class OnePortalCommand {
 
 	private static void setTool(FabricClientCommandSource source, Item item) {
 		ToolSettings.setTool(item);
-		source.sendFeedback(ClientMessages.info(
-			"工具已设为 " + toolName(item) + " (" + toolId(item) + ")"
-				+ (ToolSettings.enabled() ? "" : "；当前禁用，/oneportal enable 启用")
-		));
+		var message = ClientMessages.info("oneportal.cmd.tool.set", toolName(item), toolId(item));
+		if (!ToolSettings.enabled()) {
+			message.append(Component.translatable("oneportal.cmd.tool.set.disabled_suffix"));
+		}
+		source.sendFeedback(message);
 	}
 
 	private static String toolName(Item item) {
@@ -151,6 +150,12 @@ public final class OnePortalCommand {
 		return id == null ? "?" : id.toString();
 	}
 
+	private static Component state() {
+		return Component.translatable(
+			ToolSettings.enabled() ? "oneportal.state.enabled" : "oneportal.state.disabled"
+		);
+	}
+
 	private static int where(FabricClientCommandSource source) {
 		Target target = requireSelection(source);
 		if (target == null) {
@@ -160,9 +165,8 @@ public final class OnePortalCommand {
 		ClientLevel level = source.getWorld();
 		if (!level.dimension().equals(target.dimension())) {
 			source.sendError(ClientMessages.error(
-				"选区在 " + dimensionName(target.dimension()) + "，你当前在 " + dimensionName(level.dimension())
-					+ "。where 需要身处选区维度（不会跨维度强制加载区块）；可以先回该维度，"
-					+ "或在双端都安装时用 /oneportal check。"
+				"oneportal.cmd.where.wrong_dimension",
+				dimensionName(target.dimension()), dimensionName(level.dimension())
 			));
 			return 0;
 		}
@@ -171,7 +175,7 @@ public final class OnePortalCommand {
 		long chunkColumns = chunkColumns(box);
 		if (chunkColumns > MAX_CHUNK_COLUMNS) {
 			source.sendError(ClientMessages.error(
-				"选区 XZ 范围太大（" + chunkColumns + " 个区块列），请缩小到 " + MAX_CHUNK_COLUMNS + " 个以内。"
+				"oneportal.cmd.where.too_large", chunkColumns, MAX_CHUNK_COLUMNS
 			));
 			return 0;
 		}
@@ -179,7 +183,9 @@ public final class OnePortalCommand {
 		boolean sourceIsNether = level.dimension().equals(Level.NETHER);
 		boolean sourceIsOverworld = level.dimension().equals(Level.OVERWORLD);
 		if (!sourceIsNether && !sourceIsOverworld) {
-			source.sendError(ClientMessages.error("只能在主世界或下界使用（当前维度: " + level.dimension().location() + "）。"));
+			source.sendError(ClientMessages.error(
+				"oneportal.cmd.where.unsupported_dimension", level.dimension().location()
+			));
 			return 0;
 		}
 
@@ -188,10 +194,7 @@ public final class OnePortalCommand {
 		// Do not produce a misleading "only one portal" answer when part of the selection was not
 		// loaded. Loading it would violate the "no extra chunk loading" rule, so refuse instead.
 		if (scan.skippedChunks() > 0) {
-			source.sendError(ClientMessages.error(
-				"选区包含未加载区块（跳过 " + scan.skippedChunks() + " 个），无法可靠计算。"
-					+ "本模组不会强制加载区块，请靠近/加载这些区块后重试，或用 /oneportal check。"
-			));
+			source.sendError(ClientMessages.error("oneportal.cmd.where.skipped", scan.skippedChunks()));
 			return 0;
 		}
 
@@ -199,13 +202,11 @@ public final class OnePortalCommand {
 		// selection border this neighbour can be in an unloaded chunk even though the portal is
 		// complete, so this is a warning, not a hard failure.
 		if (scan.truncated()) {
-			source.sendFeedback(ClientMessages.warn(
-				"选区边缘紧邻未加载区块：如果门被选区截断，包围盒可能不完整；建议把整扇门框进来。"
-			));
+			source.sendFeedback(ClientMessages.warn("oneportal.cmd.where.truncated"));
 		}
 
 		if (scan.portals().isEmpty()) {
-			source.sendError(ClientMessages.error("选区里没有找到下界传送门方块。"));
+			source.sendError(ClientMessages.error("oneportal.cmd.where.no_portals"));
 			return 0;
 		}
 
@@ -221,8 +222,10 @@ public final class OnePortalCommand {
 			scan.portals(), scale, destinationIsNether, destinationMinY, destinationMaxY
 		);
 
-		String destinationName = destinationIsNether ? "下界" : "主世界";
-		String summary = scan.portals().size() + " 个连通门（" + scan.portalBlocks() + " 方块）→ " + destinationName;
+		Component destinationName = dimensionName(destinationIsNether ? Level.NETHER : Level.OVERWORLD);
+		Component summary = Component.translatable(
+			"oneportal.cmd.where.summary", scan.portals().size(), scan.portalBlocks(), destinationName
+		);
 
 		int sourceMinY = Integer.MAX_VALUE;
 		int sourceMaxY = Integer.MIN_VALUE;
@@ -234,32 +237,36 @@ public final class OnePortalCommand {
 		if (!solved.feasible()) {
 			source.sendFeedback(ClientMessages.info(summary));
 			source.sendError(ClientMessages.error(
-				"无法覆盖：缩放后入口跨度 X=" + solved.scaledSpanX() + " Z=" + solved.scaledSpanZ()
-					+ " > " + solved.allowedSpan() + "，请缩小选区。"
+				"oneportal.cmd.where.infeasible",
+				solved.scaledSpanX(), solved.scaledSpanZ(), solved.allowedSpan()
 			));
 			return 0;
 		}
 
-		source.sendFeedback(ClientMessages.info(summary + "，推荐 ").append(ClientMessages.accent(
-			"(" + solved.targetX() + ", " + solved.targetY() + ", " + solved.targetZ() + ")"
-		)));
 		source.sendFeedback(ClientMessages.info(
-			"允许 X[" + solved.rangeMinX() + ".." + solved.rangeMaxX()
-				+ "] Z[" + solved.rangeMinZ() + ".." + solved.rangeMaxZ()
-				+ "]（±" + solved.radius() + "，已按每格入口收缩）"
+			"oneportal.cmd.where.recommend",
+			summary,
+			ClientMessages.accent("(" + solved.targetX() + ", " + solved.targetY() + ", " + solved.targetZ() + ")")
+		));
+		source.sendFeedback(ClientMessages.info(
+			"oneportal.cmd.where.range",
+			solved.rangeMinX(), solved.rangeMaxX(), solved.rangeMinZ(), solved.rangeMaxZ(), solved.radius()
 		));
 
-		String yLine = "Y: 源 " + sourceMinY + ".." + sourceMaxY + " → 建议 " + solved.targetY();
 		if (solved.yClamped()) {
-			yLine += "（" + destinationName + "可建 " + destinationMinY + ".." + destinationMaxY
-				+ "；已调整，Y 不影响链接）";
+			source.sendFeedback(ClientMessages.info(
+				"oneportal.cmd.where.y.clamped",
+				sourceMinY, sourceMaxY, solved.targetY(),
+				destinationName, destinationMinY, destinationMaxY
+			));
 		} else {
-			yLine += "（不参与链接）";
+			source.sendFeedback(ClientMessages.info(
+				"oneportal.cmd.where.y", sourceMinY, sourceMaxY, solved.targetY()
+			));
 		}
-		source.sendFeedback(ClientMessages.info(yLine));
 
 		if (scan.truncated()) {
-			source.sendFeedback(ClientMessages.warn("选区边缘未加载，门体可能被截断。"));
+			source.sendFeedback(ClientMessages.warn("oneportal.cmd.where.truncated_after"));
 		}
 
 		return 1;
@@ -272,13 +279,11 @@ public final class OnePortalCommand {
 		}
 		PortalBox box = target.box();
 		if (chunkColumns(box) > MAX_CHUNK_COLUMNS) {
-			source.sendError(ClientMessages.error("选区 XZ 范围太大，请缩小后再检查。"));
+			source.sendError(ClientMessages.error("oneportal.cmd.check.too_large"));
 			return 0;
 		}
 		if (!ClientPlayNetworking.canSend(CheckRequestPayload.TYPE)) {
-			source.sendError(ClientMessages.error(
-				"服务器没有安装 OnePortal（或未注册通道），无法做双端串门检查；/oneportal where 仍可本地使用。"
-			));
+			source.sendError(ClientMessages.error("oneportal.cmd.check.not_installed"));
 			return 0;
 		}
 
@@ -287,28 +292,30 @@ public final class OnePortalCommand {
 			box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ()
 		));
 		source.sendFeedback(ClientMessages.info(
-			"已向服务端发送检查请求（源维度: " + dimensionName(target.dimension()) + "）…"
+			"oneportal.cmd.check.sent", dimensionName(target.dimension())
 		));
 		return 1;
 	}
 
 	private static int clear(FabricClientCommandSource source) {
 		Selection.clear();
-		source.sendFeedback(ClientMessages.info("选区已清除。"));
+		source.sendFeedback(ClientMessages.info("oneportal.cmd.clear"));
 		return 1;
 	}
 
 	private static Target requireSelection(FabricClientCommandSource source) {
 		if (!Selection.isComplete() || Selection.dimension() == null) {
+			Component disabled = ToolSettings.enabled()
+				? Component.empty()
+				: Component.translatable("oneportal.cmd.disabled_suffix");
 			source.sendError(ClientMessages.error(
-				"还没有完整选区：手持 " + toolName(ToolSettings.tool()) + " 右键=角 1，左键=角 2"
-					+ (ToolSettings.enabled() ? "" : "（工具当前禁用，/oneportal enable）") + "。"
+				"oneportal.cmd.no_selection", toolName(ToolSettings.tool()), disabled
 			));
 			return null;
 		}
 		PortalBox box = Selection.box();
 		if (box == null) {
-			source.sendError(ClientMessages.error("选区无效。"));
+			source.sendError(ClientMessages.error("oneportal.cmd.invalid_selection"));
 			return null;
 		}
 		return new Target(Selection.dimension(), box);
@@ -320,14 +327,14 @@ public final class OnePortalCommand {
 		return columnsX * columnsZ;
 	}
 
-	private static String dimensionName(ResourceKey<Level> dimension) {
+	private static Component dimensionName(ResourceKey<Level> dimension) {
 		if (dimension.equals(Level.OVERWORLD)) {
-			return "主世界";
+			return Component.translatable("oneportal.dimension.overworld");
 		}
 		if (dimension.equals(Level.NETHER)) {
-			return "下界";
+			return Component.translatable("oneportal.dimension.nether");
 		}
-		return dimension.location().toString();
+		return Component.literal(dimension.location().toString());
 	}
 
 	private record Target(ResourceKey<Level> dimension, PortalBox box) {

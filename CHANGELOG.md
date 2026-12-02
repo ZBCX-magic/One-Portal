@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented here.
 
+## 1.0.7
+
+- All user-facing text is localized through Minecraft language files.
+- Added English (`en_us`) and Chinese (`zh_cn`) translations; English is the fallback.
+
 ## 1.0.6
 
 - `help` replaces `info` and lists every command with a short description.

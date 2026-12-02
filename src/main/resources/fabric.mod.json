@@ -3,7 +3,7 @@
 	"id": "oneportal",
 	"version": "${version}",
 	"name": "OnePortal",
-	"description": "框选一片区域，计算让区域内所有下界传送门都连到同一个门的建造坐标；双端安装后可检查是否串门。纯客户端计算不加载区块，服务端检查只读取已保存的 POI。",
+	"description": "Plan and verify Nether portal links in Minecraft 1.21: select an area with the tool, find one shared destination portal, and optionally check the links server-side.",
 	"authors": [
 		"ZBCX-magic"
 	],
