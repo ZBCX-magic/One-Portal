@@ -3,10 +3,13 @@ package com.oneportal.client;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.oneportal.common.RegistryCompat;
+import com.oneportal.common.PortalAxis;
 import com.oneportal.common.PortalBox;
 import com.oneportal.common.PortalMath;
 import com.oneportal.common.PortalScanner;
 import com.oneportal.net.CheckRequestPayload;
+import java.util.LinkedHashSet;
+import java.util.Set;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
@@ -224,9 +227,25 @@ public final class OnePortalCommand {
 
 		int sourceMinY = Integer.MAX_VALUE;
 		int sourceMaxY = Integer.MIN_VALUE;
+		Set<PortalAxis> axes = new LinkedHashSet<>();
 		for (PortalBox portal : scan.portals()) {
 			sourceMinY = Math.min(sourceMinY, portal.minY());
 			sourceMaxY = Math.max(sourceMaxY, portal.maxY());
+			if (portal.axis() != PortalAxis.UNKNOWN) {
+				axes.add(portal.axis());
+			}
+		}
+		Component axisText;
+		if (axes.isEmpty()) {
+			axisText = Component.translatable("oneportal.axis.unknown");
+		} else if (axes.size() == 1) {
+			axisText = axisName(axes.iterator().next());
+		} else {
+			axisText = Component.translatable("oneportal.cmd.where.axis.mixed");
+		}
+		source.sendFeedback(ClientMessages.info("oneportal.cmd.where.axis", axisText));
+		if (axes.size() > 1) {
+			source.sendFeedback(ClientMessages.warn("oneportal.cmd.where.axis.mixed.warn"));
 		}
 
 		if (!solved.feasible()) {
@@ -320,6 +339,14 @@ public final class OnePortalCommand {
 		long columnsX = (long) (box.maxX() >> 4) - (box.minX() >> 4) + 1L;
 		long columnsZ = (long) (box.maxZ() >> 4) - (box.minZ() >> 4) + 1L;
 		return columnsX * columnsZ;
+	}
+
+	private static Component axisName(PortalAxis axis) {
+		return switch (axis) {
+			case X -> Component.translatable("oneportal.axis.x");
+			case Z -> Component.translatable("oneportal.axis.z");
+			case UNKNOWN -> Component.translatable("oneportal.axis.unknown");
+		};
 	}
 
 	private static Component dimensionName(ResourceKey<Level> dimension) {

@@ -4,14 +4,18 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Deque;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 
@@ -30,6 +34,7 @@ public final class PortalScanner {
 
 	public static Result scan(Level level, PortalBox box) {
 		Set<BlockPos> seeds = new HashSet<>();
+		Map<BlockPos, PortalAxis> axes = new HashMap<>();
 		int skippedChunks = 0;
 
 		int minChunkX = SectionPos.blockToSectionCoord(box.minX());
@@ -64,8 +69,11 @@ public final class PortalScanner {
 					for (int y = minY; y <= maxY; y++) {
 						for (int x = minX; x <= maxX; x++) {
 							for (int z = minZ; z <= maxZ; z++) {
-								if (section.getBlockState(x & 15, y & 15, z & 15).is(Blocks.NETHER_PORTAL)) {
-									seeds.add(new BlockPos(x, y, z));
+								BlockState state = section.getBlockState(x & 15, y & 15, z & 15);
+								if (state.is(Blocks.NETHER_PORTAL)) {
+									BlockPos pos = new BlockPos(x, y, z);
+									seeds.add(pos);
+									axes.put(pos, axisOf(state));
 								}
 							}
 						}
@@ -86,6 +94,7 @@ public final class PortalScanner {
 
 		while (!queue.isEmpty()) {
 			BlockPos current = queue.removeFirst();
+			PortalAxis currentAxis = axes.getOrDefault(current, PortalAxis.UNKNOWN);
 			for (Direction direction : Direction.values()) {
 				BlockPos neighbour = current.relative(direction);
 				if (allBlocks.contains(neighbour)) {
@@ -95,19 +104,33 @@ public final class PortalScanner {
 					truncated = true;
 					continue;
 				}
-				if (level.getBlockState(neighbour).is(Blocks.NETHER_PORTAL)) {
+				BlockState neighbourState = level.getBlockState(neighbour);
+				if (neighbourState.is(Blocks.NETHER_PORTAL)) {
+					PortalAxis neighbourAxis = axisOf(neighbourState);
+					if (neighbourAxis != currentAxis) {
+						continue;
+					}
 					if (allBlocks.size() >= MAX_PORTAL_BLOCKS) {
 						truncated = true;
 						continue;
 					}
 					allBlocks.add(neighbour);
+					axes.put(neighbour, neighbourAxis);
 					queue.addLast(neighbour);
 				}
 			}
 		}
 
-		List<PortalBox> portals = new ArrayList<>(PortalGroups.group(allBlocks));
+		List<PortalBox> portals = new ArrayList<>(PortalGroups.group(allBlocks, axes::get));
 		portals.sort(Comparator.comparingInt(PortalBox::minX).thenComparingInt(PortalBox::minY).thenComparingInt(PortalBox::minZ));
 		return new Result(List.copyOf(portals), allBlocks.size(), skippedChunks, truncated);
+	}
+
+	private static PortalAxis axisOf(BlockState state) {
+		return switch (state.getValue(BlockStateProperties.HORIZONTAL_AXIS)) {
+			case X -> PortalAxis.X;
+			case Z -> PortalAxis.Z;
+			default -> PortalAxis.UNKNOWN;
+		};
 	}
 }

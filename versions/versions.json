@@ -3,13 +3,15 @@
     "mc": "1.21",
     "track": "legacy",
     "api": "0.102.0+1.21",
-    "java": 21
+    "java": 21,
+    "variant": "7"
   },
   {
     "mc": "1.21.1",
     "track": "legacy",
     "api": "0.116.18+1.21.1",
-    "java": 21
+    "java": 21,
+    "variant": "7"
   },
   {
     "mc": "1.21.2",
@@ -79,7 +81,7 @@
     "track": "modern",
     "api": "0.141.6+1.21.11",
     "java": 21,
-    "variant": "21"
+    "variant": "211"
   },
   {
     "mc": "26.1",

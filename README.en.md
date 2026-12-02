@@ -27,14 +27,21 @@ This branch builds one jar per exact Minecraft version:
 
 | Minecraft | Jar |
 | --- | --- |
-| 1.21–1.21.8 | `oneportal-<version>-1.0.7.jar` (line outline) |
+| 1.21–1.21.8 | `oneportal-<version>-1.0.8.jar` (line outline) |
 | 1.21.9–1.21.10 | Same jar naming; Fabric removed world-render events, so the outline is a particle line |
 | 1.21.11 | Same jar naming; new `Identifier`/Camera/Fabric world-render API, line outline restored |
 | 26.1–26.2 | Emitted as the same naming; GLFW raw input; Fabric key-binding/world-render APIs are gone, so the outline is a particle line |
 | 26.3 | Same naming; SDL3 raw input; particle line outline |
 
 Use the Fabric API version listed in `versions/versions.json` for your Minecraft version.
-`scripts/build-all.sh` builds all 17 versions.
+
+**Normal changes build 1.21 only**:
+
+```bash
+./scripts/build-1.21.sh
+```
+
+Run `./scripts/build-all.sh`, or manually trigger the **build-all** GitHub Actions workflow, only when the full matrix is explicitly requested. Push/PR builds run 1.21 only.
 
 > On 26.x there is no Fabric key-binding API: `[` / `]` are read from raw SDL/GLFW state and cannot be changed in the vanilla controls screen. The camera ray is still 512 blocks and works with free-camera mods. Fabric removed world-render events on 1.21.9/10 and 26.x, so those builds use a particle line outline.
 
@@ -52,7 +59,7 @@ Use the Fabric API version listed in `versions/versions.json` for your Minecraft
 ## Installation
 
 1. Install Fabric Loader for the Minecraft version matching your jar.
-2. Put the matching [Fabric API](https://modrinth.com/mod/fabric-api) and `oneportal-<version>-1.0.7.jar` into `mods/`.
+2. Put the matching [Fabric API](https://modrinth.com/mod/fabric-api) and `oneportal-<version>-1.0.8.jar` into `mods/`.
 3. For `/oneportal check`, install the mod on the server as well. `/oneportal where` works
    with only the client mod.
 
@@ -63,6 +70,12 @@ Hold the **tool** (a blaze rod by default; change it with `/oneportal tool`):
 - Right click a block: corner 1 (a **yellow single-block outline** appears immediately)
 - Left click a block: corner 2 (the complete selection turns **orange**)
 - `[` / `]`: corner 1 / corner 2 (rebindable)
+- `check` also compares the horizontal portal axes (X/Z). A perpendicular target still links in
+  vanilla, but the exit position is rotated/offset, so it is not reported as fully correct.
+- `where` shows the selection's axis and warns when X and Z portals are mixed, because one target
+  cannot match both orientations.
+- The axis comes from `HORIZONTAL_AXIS` in loaded chunks. `check` still never loads chunks just to
+  read an axis; an unloaded destination portal reports an unknown axis instead of a false mismatch.
 - Sneak + right click: clear
 
 The tool state and custom tool are stored in `config/oneportal.json` and persist across restarts.
@@ -79,7 +92,7 @@ Commands (`/plink` is an alias):
 | Command | Description |
 | --- | --- |
 | `/oneportal where` | Find the recommended destination portal position. The player must be in the selection dimension. |
-| `/oneportal check` | Ask the server which destination portal each selected portal currently uses. Works across dimensions when the mod is on both sides. |
+| `/oneportal check` | Ask the server which destination portal each selected portal currently uses, whether they share one target, and whether their X/Z axes match. Works across dimensions when the mod is on both sides. |
 | `/oneportal clear` | Clear the selection |
 | `/oneportal help` | List all commands and what they do |
 | `/oneportal enable` | Enable the selection tool |

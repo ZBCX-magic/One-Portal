@@ -44,6 +44,8 @@ public record CheckResponsePayload(
 				buffer.writeVarInt(entry.dstY());
 				buffer.writeVarInt(entry.dstZ());
 				buffer.writeBoolean(entry.ambiguous());
+				buffer.writeVarInt(entry.srcAxis());
+				buffer.writeVarInt(entry.dstAxis());
 			}
 		},
 		buffer -> {
@@ -64,8 +66,10 @@ public record CheckResponsePayload(
 				int dstY = buffer.readVarInt();
 				int dstZ = buffer.readVarInt();
 				boolean ambiguous = buffer.readBoolean();
+				int srcAxis = buffer.readVarInt();
+				int dstAxis = buffer.readVarInt();
 				if (i < max) {
-					entries.add(new Entry(srcX, srcY, srcZ, hasTarget, dstX, dstY, dstZ, ambiguous));
+					entries.add(new Entry(srcX, srcY, srcZ, hasTarget, dstX, dstY, dstZ, ambiguous, srcAxis, dstAxis));
 				}
 			}
 			return new CheckResponsePayload(status, count, blocks, distinct, truncated, List.copyOf(entries));
@@ -85,12 +89,22 @@ public record CheckResponsePayload(
 	 * @param hasTarget whether an existing destination portal was found
 	 * @param ambiguous true when different positions inside the source portal already resolve to
 	 *                  different destination portals
+	 * @param srcAxis 0 = unknown, 1 = X, 2 = Z
+	 * @param dstAxis 0 = unknown, 1 = X, 2 = Z
 	 */
 	public record Entry(
 		int srcX, int srcY, int srcZ,
 		boolean hasTarget,
 		int dstX, int dstY, int dstZ,
-		boolean ambiguous
+		boolean ambiguous,
+		int srcAxis,
+		int dstAxis
 	) {
+		public boolean orientationMismatch() {
+			return this.hasTarget
+				&& this.srcAxis != 0
+				&& this.dstAxis != 0
+				&& this.srcAxis != this.dstAxis;
+		}
 	}
 }

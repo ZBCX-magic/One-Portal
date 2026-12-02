@@ -2,6 +2,16 @@
 
 All notable changes to this project are documented here.
 
+## 1.0.8
+
+- Portal grouping now splits perpendicular portals by `HORIZONTAL_AXIS` instead of merging any
+  6-neighbour-connected portal blocks.
+- `check` now reports the source/target portal axes and warns when the destination portal is
+  perpendicular to the source. The link still exists in vanilla, but the exit position is rotated
+  or offset; the check no longer reports such a setup as fully correct.
+- `where` reports the selection's portal axis and warns when the selection mixes X and Z portals,
+  because one target portal cannot match both orientations.
+
 ## 1.0.7
 
 - All user-facing text is localized through Minecraft language files.

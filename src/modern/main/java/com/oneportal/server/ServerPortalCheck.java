@@ -1,5 +1,6 @@
 package com.oneportal.server;
 
+import com.oneportal.common.PortalAxis;
 import com.oneportal.common.PortalBox;
 import com.oneportal.common.PortalGroups;
 import com.oneportal.net.CheckResponsePayload;
@@ -11,9 +12,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.level.dimension.DimensionType;
 
@@ -71,7 +76,9 @@ public final class ServerPortalCheck {
 			scanBox = box;
 		}
 
-		List<PortalBox> sourcePortals = PortalGroups.group(sourceIndex.inBox(scanBox)).stream()
+		List<BlockPos> sourcePositions = sourceIndex.inBox(scanBox);
+		Map<BlockPos, PortalAxis> sourceAxes = axes(source, sourcePositions);
+		List<PortalBox> sourcePortals = PortalGroups.group(sourcePositions, sourceAxes::get).stream()
 			.filter(portal -> portal.intersects(box))
 			.sorted(Comparator.comparingInt(PortalBox::minX).thenComparingInt(PortalBox::minY).thenComparingInt(PortalBox::minZ))
 			.toList();
@@ -103,7 +110,7 @@ public final class ServerPortalCheck {
 				if (nearest == null) {
 					missing = true;
 				} else {
-					targets.add(groupAt(destinationIndex, nearest, groupCache));
+					targets.add(groupAt(destination, destinationIndex, nearest, groupCache));
 				}
 			}
 
@@ -116,7 +123,9 @@ public final class ServerPortalCheck {
 				shown != null ? shown.minX() : 0,
 				shown != null ? shown.minY() : 0,
 				shown != null ? shown.minZ() : 0,
-				ambiguous
+				ambiguous,
+				portal.axis().id(),
+				shown != null ? shown.axis().id() : 0
 			));
 		}
 
@@ -186,15 +195,43 @@ public final class ServerPortalCheck {
 		return best;
 	}
 
-	private static PortalBox groupAt(PortalPoiIndex index, BlockPos block, Map<Long, PortalBox> cache) {
+	private static PortalBox groupAt(ServerLevel level, PortalPoiIndex index, BlockPos block, Map<Long, PortalBox> cache) {
 		return cache.computeIfAbsent(block.asLong(), ignored -> {
-			for (PortalBox group : PortalGroups.group(index.inSquare(block.getX(), block.getZ(), PORTAL_MARGIN))) {
+			List<BlockPos> positions = index.inSquare(block.getX(), block.getZ(), PORTAL_MARGIN);
+			Map<BlockPos, PortalAxis> axes = axes(level, positions);
+			for (PortalBox group : PortalGroups.group(positions, axes::get)) {
 				if (group.contains(block.getX(), block.getY(), block.getZ())) {
 					return group;
 				}
 			}
-			return new PortalBox(block.getX(), block.getY(), block.getZ(), block.getX(), block.getY(), block.getZ());
+			return new PortalBox(
+				block.getX(), block.getY(), block.getZ(),
+				block.getX(), block.getY(), block.getZ(),
+				axisAt(level, block)
+			);
 		});
 	}
 
+	private static Map<BlockPos, PortalAxis> axes(ServerLevel level, List<BlockPos> positions) {
+		Map<BlockPos, PortalAxis> result = new HashMap<>();
+		for (BlockPos pos : positions) {
+			result.put(pos, axisAt(level, pos));
+		}
+		return result;
+	}
+
+	private static PortalAxis axisAt(ServerLevel level, BlockPos pos) {
+		if (!level.isLoaded(pos)) {
+			return PortalAxis.UNKNOWN;
+		}
+		BlockState state = level.getBlockState(pos);
+		if (!state.is(Blocks.NETHER_PORTAL)) {
+			return PortalAxis.UNKNOWN;
+		}
+		return switch (state.getValue(BlockStateProperties.HORIZONTAL_AXIS)) {
+			case X -> PortalAxis.X;
+			case Z -> PortalAxis.Z;
+			default -> PortalAxis.UNKNOWN;
+		};
+	}
 }

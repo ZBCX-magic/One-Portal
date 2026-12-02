@@ -59,5 +59,13 @@
 	"oneportal.check.verdict.same": "✅ All use the same destination portal",
 	"oneportal.check.verdict.partial": "⚠ Same destination, but some portals create/unstable",
 	"oneportal.check.verdict.multi": "❌ Portal crossover: %s target portals",
-	"key.category.oneportal.main": "OnePortal"
+	"key.category.oneportal.main": "OnePortal",
+	"oneportal.axis.x": "X",
+	"oneportal.axis.z": "Z",
+	"oneportal.axis.unknown": "unknown",
+	"oneportal.cmd.where.axis": "Portal axis: %s (build the target portal with the same axis)",
+	"oneportal.cmd.where.axis.mixed": "mixed",
+	"oneportal.cmd.where.axis.mixed.warn": "The selected portals do not all share one axis; a single target portal cannot match both orientations. Unify the portals or handle the groups separately.",
+	"oneportal.check.orientation": " (axis %s→%s)",
+	"oneportal.check.verdict.orientation": "⚠ Same destination portal, but the portal axes differ; the exit position will be rotated or offset"
 }

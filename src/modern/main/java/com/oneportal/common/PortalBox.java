@@ -1,15 +1,23 @@
 package com.oneportal.common;
 
 /**
- * An inclusive, axis-aligned block box. Pure Java on purpose: the whole
- * "where can one portal serve this selection" calculation can be unit-tested
+ * An inclusive, axis-aligned block box plus the portal plane's horizontal axis. Pure Java on
+ * purpose: the whole "where can one portal serve this selection" calculation can be unit-tested
  * without a Minecraft runtime.
  */
-public record PortalBox(int minX, int minY, int minZ, int maxX, int maxY, int maxZ) {
+public record PortalBox(int minX, int minY, int minZ, int maxX, int maxY, int maxZ, PortalAxis axis) {
 	public PortalBox {
 		if (minX > maxX || minY > maxY || minZ > maxZ) {
 			throw new IllegalArgumentException("Invalid box: " + minX + ".." + maxX + ", " + minY + ".." + maxY + ", " + minZ + ".." + maxZ);
 		}
+		if (axis == null) {
+			axis = PortalAxis.UNKNOWN;
+		}
+	}
+
+	/** Selection boxes and other non-portal boxes have an unknown axis. */
+	public PortalBox(int minX, int minY, int minZ, int maxX, int maxY, int maxZ) {
+		this(minX, minY, minZ, maxX, maxY, maxZ, PortalAxis.UNKNOWN);
 	}
 
 	public static PortalBox of(int x1, int y1, int z1, int x2, int y2, int z2) {
@@ -63,7 +71,8 @@ public record PortalBox(int minX, int minY, int minZ, int maxX, int maxY, int ma
 	public PortalBox expand(int amount) {
 		return new PortalBox(
 			this.minX - amount, this.minY - amount, this.minZ - amount,
-			this.maxX + amount, this.maxY + amount, this.maxZ + amount
+			this.maxX + amount, this.maxY + amount, this.maxZ + amount,
+			this.axis
 		);
 	}
 
@@ -74,11 +83,11 @@ public record PortalBox(int minX, int minY, int minZ, int maxX, int maxY, int ma
 		if (newMin > newMax) {
 			throw new IllegalArgumentException("Box is outside of the world height");
 		}
-		return new PortalBox(this.minX, newMin, this.minZ, this.maxX, newMax, this.maxZ);
+		return new PortalBox(this.minX, newMin, this.minZ, this.maxX, newMax, this.maxZ, this.axis);
 	}
 
 	@Override
 	public String toString() {
-		return "(" + this.minX + "," + this.minY + "," + this.minZ + ") ~ (" + this.maxX + "," + this.maxY + "," + this.maxZ + ")";
+		return "(" + this.minX + "," + this.minY + "," + this.minZ + ") ~ (" + this.maxX + "," + this.maxY + "," + this.maxZ + ") axis=" + this.axis;
 	}
 }

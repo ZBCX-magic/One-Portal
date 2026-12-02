@@ -59,5 +59,13 @@
 	"oneportal.check.verdict.same": "✅ 都对应同一个目标门",
 	"oneportal.check.verdict.partial": "⚠ 同一目标门，但有门会新建/不稳定",
 	"oneportal.check.verdict.multi": "❌ 串门: %s 个目标门",
-	"key.category.oneportal.main": "传送门链接"
+	"key.category.oneportal.main": "传送门链接",
+	"oneportal.axis.x": "X",
+	"oneportal.axis.z": "Z",
+	"oneportal.axis.unknown": "未知",
+	"oneportal.cmd.where.axis": "门朝向: %s（目标门应使用相同朝向）",
+	"oneportal.cmd.where.axis.mixed": "混合",
+	"oneportal.cmd.where.axis.mixed.warn": "选区里的门朝向不一致；一个目标门无法同时匹配两种朝向，建议先统一朝向或分开处理。",
+	"oneportal.check.orientation": "（朝向 %s→%s）",
+	"oneportal.check.verdict.orientation": "⚠ 都连到同一个目标门，但门朝向不一致；出口位置会旋转/偏移"
 }
