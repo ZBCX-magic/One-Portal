@@ -58,5 +58,5 @@
 	"oneportal.check.verdict.multi": "❌ 串门: %s 个目标门",
 	"oneportal.check.keep.target": "保留目标门: %s",
 	"oneportal.check.remove.targets": "多余目标门（需要拆除）: %s",
-	"oneportal.check.entity_hint": "提示：玩家和怪物的传送门搜寻范围/进入位置不同，玩家实际走仍可能串门，请以玩家实测为准。"
+	"oneportal.entity_hint": "提示：玩家和怪物的传送门搜寻范围不同，玩家实际走仍可能串门，请以怪物为准。"
 }

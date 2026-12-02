@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here.
 
+## 1.0.17
+
+- Changed the hint to compare portal search ranges only and to treat mobs as the reference;
+  removed the "entry positions" wording.
+- The same hint is now also printed at the end of `where`.
+
 ## 1.0.16
 
 - Added a `check` hint: players and mobs use different portal search ranges/entry positions, so a

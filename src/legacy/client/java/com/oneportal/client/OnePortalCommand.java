@@ -263,6 +263,7 @@ public final class OnePortalCommand {
 		if (scan.truncated()) {
 			source.sendFeedback(ClientMessages.warn("oneportal.cmd.where.truncated_after"));
 		}
+		source.sendFeedback(ClientMessages.warn("oneportal.entity_hint"));
 
 		return 1;
 	}
