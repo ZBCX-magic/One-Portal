@@ -41,12 +41,17 @@ the server, and never force-loads chunks.
 
 ## Usage
 
-Hold a **blaze rod**:
+Hold the **tool** (a blaze rod by default; change it with `/oneportal tool`):
 
 - Right click a block: corner 1 (a **yellow single-block outline** appears immediately)
 - Left click a block: corner 2 (the complete selection turns **orange**)
 - `[` / `]`: corner 1 / corner 2 (rebindable)
 - Sneak + right click: clear
+
+The tool state and custom tool are stored in `config/oneportal.json` and persist across restarts.
+
+While the selection tool is held (blaze rod by default), right/left click do not trigger the
+normal block interaction/breaking.
 
 The selection ray is cast from the **camera**, not the player's hand. It reaches 512 blocks and works
 with free-camera mods; it only hits chunks the client has already loaded.
@@ -57,8 +62,11 @@ Commands (`/plink` is an alias):
 | --- | --- |
 | `/oneportal where` | Find the recommended destination portal position. The player must be in the selection dimension. |
 | `/oneportal check` | Ask the server which destination portal each selected portal currently uses. Works across dimensions when the mod is on both sides. |
-| `/oneportal info` | Show the current selection |
 | `/oneportal clear` | Clear the selection |
+| `/oneportal help` | List all commands and what they do |
+| `/oneportal enable` | Enable the selection tool |
+| `/oneportal disable` | Disable selection input (the current selection is kept) |
+| `/oneportal tool [hand\|reset\|<item id>]` | Show or change the tool; `hand` uses the held item, `reset` restores the blaze rod |
 
 Selections are 3D and are kept when changing dimensions. `where` needs the selection's dimension to
 be loaded on the client; `check` can run from either dimension.

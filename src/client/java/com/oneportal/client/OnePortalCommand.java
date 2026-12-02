@@ -10,10 +10,19 @@ import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.ResourceLocationArgument;
 import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
 import net.minecraft.world.level.dimension.DimensionType;
@@ -38,11 +47,108 @@ public final class OnePortalCommand {
 
 	private static LiteralArgumentBuilder<FabricClientCommandSource> tree(String name) {
 		return ClientCommandManager.literal(name)
-			.executes(context -> info(context.getSource()))
+			.executes(context -> help(context.getSource()))
+			.then(ClientCommandManager.literal("help").executes(context -> help(context.getSource())))
 			.then(ClientCommandManager.literal("where").executes(context -> where(context.getSource())))
 			.then(ClientCommandManager.literal("check").executes(context -> check(context.getSource())))
-			.then(ClientCommandManager.literal("info").executes(context -> info(context.getSource())))
-			.then(ClientCommandManager.literal("clear").executes(context -> clear(context.getSource())));
+			.then(ClientCommandManager.literal("clear").executes(context -> clear(context.getSource())))
+			.then(ClientCommandManager.literal("enable").executes(context -> enable(context.getSource())))
+			.then(ClientCommandManager.literal("disable").executes(context -> disable(context.getSource())))
+			.then(ClientCommandManager.literal("tool")
+				.executes(context -> toolStatus(context.getSource()))
+				.then(ClientCommandManager.literal("hand").executes(context -> toolHand(context.getSource())))
+				.then(ClientCommandManager.literal("reset").executes(context -> toolReset(context.getSource())))
+				.then(ClientCommandManager.argument("item", ResourceLocationArgument.id())
+					.suggests((context, builder) ->
+						SharedSuggestionProvider.suggestResource(BuiltInRegistries.ITEM.keySet(), builder)
+					)
+					.executes(context -> toolSet(
+						context.getSource(),
+						context.getArgument("item", ResourceLocation.class)
+					))
+				)
+			);
+	}
+
+	private static int help(FabricClientCommandSource source) {
+		source.sendFeedback(ClientMessages.info(
+			"命令（/plink 同义） | 工具: " + toolName(ToolSettings.tool())
+				+ (ToolSettings.enabled() ? "（启用）" : "（禁用）")
+		));
+		helpLine(source, "/oneportal where", "计算选区共用的目标门位置");
+		helpLine(source, "/oneportal check", "双端检查是否串门（可跨维度）");
+		helpLine(source, "/oneportal clear", "清除选区");
+		helpLine(source, "/oneportal enable|disable", "启用/禁用选区工具（禁用后保留选区）");
+		helpLine(source, "/oneportal tool [hand|reset|<物品ID>]", "查看或设置选区工具");
+		helpLine(source, "/oneportal help", "显示本帮助");
+		return 1;
+	}
+
+	private static void helpLine(FabricClientCommandSource source, String command, String description) {
+		source.sendFeedback(Component.literal("  " + command + "  ").withStyle(ChatFormatting.AQUA)
+			.append(Component.literal(description).withStyle(ChatFormatting.GRAY)));
+	}
+
+	private static int enable(FabricClientCommandSource source) {
+		ToolSettings.setEnabled(true);
+		source.sendFeedback(ClientMessages.info("工具已启用: " + toolName(ToolSettings.tool())));
+		return 1;
+	}
+
+	private static int disable(FabricClientCommandSource source) {
+		ToolSettings.setEnabled(false);
+		source.sendFeedback(ClientMessages.warn("工具已禁用；现有选区保留，/oneportal enable 恢复"));
+		return 1;
+	}
+
+	private static int toolStatus(FabricClientCommandSource source) {
+		source.sendFeedback(ClientMessages.info(
+			"工具: " + toolName(ToolSettings.tool()) + " (" + toolId(ToolSettings.tool()) + ") | "
+				+ (ToolSettings.enabled() ? "启用" : "禁用")
+		));
+		return 1;
+	}
+
+	private static int toolHand(FabricClientCommandSource source) {
+		ItemStack held = source.getPlayer().getMainHandItem();
+		if (held.isEmpty()) {
+			source.sendError(ClientMessages.error("主手没有物品。"));
+			return 0;
+		}
+		setTool(source, held.getItem());
+		return 1;
+	}
+
+	private static int toolReset(FabricClientCommandSource source) {
+		setTool(source, Items.BLAZE_ROD);
+		return 1;
+	}
+
+	private static int toolSet(FabricClientCommandSource source, ResourceLocation id) {
+		Item item = BuiltInRegistries.ITEM.get(id);
+		if (item == null || item == Items.AIR) {
+			source.sendError(ClientMessages.error("不是有效物品: " + id));
+			return 0;
+		}
+		setTool(source, item);
+		return 1;
+	}
+
+	private static void setTool(FabricClientCommandSource source, Item item) {
+		ToolSettings.setTool(item);
+		source.sendFeedback(ClientMessages.info(
+			"工具已设为 " + toolName(item) + " (" + toolId(item) + ")"
+				+ (ToolSettings.enabled() ? "" : "；当前禁用，/oneportal enable 启用")
+		));
+	}
+
+	private static String toolName(Item item) {
+		return new ItemStack(item).getHoverName().getString();
+	}
+
+	private static String toolId(Item item) {
+		ResourceLocation id = BuiltInRegistries.ITEM.getKey(item);
+		return id == null ? "?" : id.toString();
 	}
 
 	private static int where(FabricClientCommandSource source) {
@@ -186,32 +292,6 @@ public final class OnePortalCommand {
 		return 1;
 	}
 
-	private static int info(FabricClientCommandSource source) {
-		ClientLevel level = source.getWorld();
-		source.sendFeedback(ClientMessages.info(
-			"右键角1 / 左键角2，潜行右键清除；/plink where|check|info|clear"
-		));
-
-		if (Selection.dimension() == null) {
-			source.sendFeedback(ClientMessages.info("当前没有选区。"));
-			return 0;
-		}
-
-		String dimension = dimensionName(Selection.dimension());
-		boolean sameDimension = Selection.matches(level.dimension());
-		if (Selection.isComplete()) {
-			source.sendFeedback(ClientMessages.info(
-				"当前选区（" + dimension + "）: " + Selection.box()
-					+ (sameDimension ? "" : "；你在 " + dimensionName(level.dimension()) + "，check 可跨维度")
-			));
-		} else {
-			source.sendFeedback(ClientMessages.info(
-				"角1 " + SelectionHandler.format(Selection.first()) + "（" + dimension + "），左键角2"
-			));
-		}
-		return 1;
-	}
-
 	private static int clear(FabricClientCommandSource source) {
 		Selection.clear();
 		source.sendFeedback(ClientMessages.info("选区已清除。"));
@@ -220,7 +300,10 @@ public final class OnePortalCommand {
 
 	private static Target requireSelection(FabricClientCommandSource source) {
 		if (!Selection.isComplete() || Selection.dimension() == null) {
-			source.sendError(ClientMessages.error("还没有完整选区：手持烈焰棒右键=角 1，左键=角 2。"));
+			source.sendError(ClientMessages.error(
+				"还没有完整选区：手持 " + toolName(ToolSettings.tool()) + " 右键=角 1，左键=角 2"
+					+ (ToolSettings.enabled() ? "" : "（工具当前禁用，/oneportal enable）") + "。"
+			));
 			return null;
 		}
 		PortalBox box = Selection.box();

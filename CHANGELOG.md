@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here.
 
+## 1.0.6
+
+- `help` replaces `info` and lists every command with a short description.
+- `enable` / `disable` turn selection input on or off; the current selection is kept when disabled.
+- `tool [hand|reset|<item id>]` changes the selection item. The enabled state and tool are saved
+  in `config/oneportal.json`.
+
 ## 1.0.5
 
 - Draw a single-block outline at corner 1 immediately after the first right click / `[` key.

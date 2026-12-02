@@ -8,6 +8,7 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 public class OnePortalModClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
+		ToolSettings.load();
 		SelectionHandler.register();
 		SelectionRenderer.register();
 		OnePortalCommand.register();

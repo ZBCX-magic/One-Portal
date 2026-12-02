@@ -17,7 +17,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
@@ -65,7 +64,7 @@ public final class SelectionHandler {
 		if (!(level instanceof ClientLevel) || !(player instanceof LocalPlayer localPlayer)) {
 			return InteractionResult.PASS;
 		}
-		if (hand != InteractionHand.MAIN_HAND || !localPlayer.getMainHandItem().is(Items.BLAZE_ROD)) {
+		if (hand != InteractionHand.MAIN_HAND || !ToolSettings.isTool(localPlayer.getMainHandItem())) {
 			return InteractionResult.PASS;
 		}
 		return InteractionResult.FAIL;
@@ -77,7 +76,7 @@ public final class SelectionHandler {
 		if (!(level instanceof ClientLevel) || !(player instanceof LocalPlayer localPlayer)) {
 			return InteractionResult.PASS;
 		}
-		if (hand != InteractionHand.MAIN_HAND || !localPlayer.getMainHandItem().is(Items.BLAZE_ROD)) {
+		if (hand != InteractionHand.MAIN_HAND || !ToolSettings.isTool(localPlayer.getMainHandItem())) {
 			return InteractionResult.PASS;
 		}
 		return InteractionResult.FAIL;
@@ -87,7 +86,7 @@ public final class SelectionHandler {
 		LocalPlayer player = client.player;
 		ClientLevel level = client.level;
 		boolean active = player != null && level != null && client.screen == null
-			&& player.getMainHandItem().is(Items.BLAZE_ROD);
+			&& ToolSettings.isTool(player.getMainHandItem());
 
 		// Read the raw GLFW button state instead of MouseHandler#isXxxPressed: free-camera /
 		// input mods may cancel MouseHandler.onPress before it updates those fields.
@@ -109,7 +108,7 @@ public final class SelectionHandler {
 		lastLeft = left;
 
 		if (player != null && level != null && client.screen == null
-			&& player.getMainHandItem().is(Items.BLAZE_ROD)) {
+			&& ToolSettings.isTool(player.getMainHandItem())) {
 			while (corner1Key.consumeClick()) {
 				select(client, player, level, 1);
 			}
