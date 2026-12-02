@@ -45,7 +45,6 @@ Hold the **tool** (a blaze rod by default; change it with `/oneportal tool`):
 
 - Right click a block: corner 1 (a **yellow single-block outline** appears immediately)
 - Left click a block: corner 2 (the complete selection turns **orange**)
-- `[` / `]`: corner 1 / corner 2 (rebindable)
 - Sneak + right click: clear
 
 The tool state and custom tool are stored in `config/oneportal.json` and persist across restarts.
