@@ -17,7 +17,6 @@ public record CheckResponsePayload(
 	int distinctTargets,
 	boolean truncated,
 	List<Entry> entries,
-	List<Box> removeSources,
 	List<Box> extraTargets,
 	Box keepTarget
 ) implements CustomPacketPayload {
@@ -49,7 +48,6 @@ public record CheckResponsePayload(
 				buffer.writeVarInt(entry.dstZ());
 				buffer.writeBoolean(entry.ambiguous());
 			}
-			writeBoxes(buffer, payload.removeSources);
 			writeBoxes(buffer, payload.extraTargets);
 			buffer.writeBoolean(payload.keepTarget != null);
 			if (payload.keepTarget != null) {
@@ -78,18 +76,17 @@ public record CheckResponsePayload(
 					entries.add(new Entry(srcX, srcY, srcZ, hasTarget, dstX, dstY, dstZ, ambiguous));
 				}
 			}
-			List<Box> removeSources = readBoxes(buffer);
 			List<Box> extraTargets = readBoxes(buffer);
 			Box keepTarget = buffer.readBoolean() ? readBox(buffer) : null;
 			return new CheckResponsePayload(
 				status, count, blocks, distinct, truncated,
-				List.copyOf(entries), removeSources, extraTargets, keepTarget
+				List.copyOf(entries), extraTargets, keepTarget
 			);
 		}
 	);
 
 	public static CheckResponsePayload status(int status) {
-		return new CheckResponsePayload(status, 0, 0, 0, false, List.of(), List.of(), List.of(), null);
+		return new CheckResponsePayload(status, 0, 0, 0, false, List.of(), List.of(), null);
 	}
 
 	@Override

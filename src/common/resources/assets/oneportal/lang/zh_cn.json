@@ -57,6 +57,5 @@
 	"oneportal.check.verdict.partial": "⚠ 同一目标门，但有门会新建/不稳定",
 	"oneportal.check.verdict.multi": "❌ 串门: %s 个目标门",
 	"oneportal.check.keep.target": "保留目标门: %s",
-	"oneportal.check.remove.sources": "需要拆掉/重建的源门: %s",
-	"oneportal.check.remove.targets": "多余目标门（可选拆除）: %s"
+	"oneportal.check.remove.targets": "多余目标门（需要拆除）: %s"
 }

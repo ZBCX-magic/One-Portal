@@ -57,6 +57,5 @@
 	"oneportal.check.verdict.partial": "⚠ Same destination, but some portals create/unstable",
 	"oneportal.check.verdict.multi": "❌ Portal crossover: %s target portals",
 	"oneportal.check.keep.target": "Keep destination portal: %s",
-	"oneportal.check.remove.sources": "Source portals to remove/rebuild: %s",
-	"oneportal.check.remove.targets": "Extra destination portals (optional): %s"
+	"oneportal.check.remove.targets": "Extra destination portals (must be removed): %s"
 }

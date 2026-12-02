@@ -99,7 +99,6 @@ public final class ServerPortalCheck {
 		Set<PortalBox> allTargets = new LinkedHashSet<>();
 		List<CheckResponsePayload.Entry> entries = new ArrayList<>();
 		List<Set<PortalBox>> resolvedTargets = new ArrayList<>();
-		List<Boolean> ambiguousSources = new ArrayList<>();
 		boolean truncated = sourcePortals.size() > MAX_ENTRIES;
 		int limit = Math.min(sourcePortals.size(), MAX_ENTRIES);
 
@@ -119,7 +118,6 @@ public final class ServerPortalCheck {
 
 			boolean ambiguous = targets.size() > 1 || (missing && !targets.isEmpty());
 			resolvedTargets.add(Set.copyOf(targets));
-			ambiguousSources.add(ambiguous);
 			allTargets.addAll(targets);
 			PortalBox shown = targets.isEmpty() ? null : targets.iterator().next();
 			entries.add(new CheckResponsePayload.Entry(
@@ -148,21 +146,6 @@ public final class ServerPortalCheck {
 			}
 		}
 
-		List<CheckResponsePayload.Box> removeSources = new ArrayList<>();
-		if (keep == null) {
-			// No destination exists yet: keep the first source portal as the seed, remove the rest.
-			for (int i = 1; i < resolvedTargets.size(); i++) {
-				removeSources.add(CheckResponsePayload.Box.of(sourcePortals.get(i)));
-			}
-		} else {
-			for (int i = 0; i < resolvedTargets.size(); i++) {
-				Set<PortalBox> targets = resolvedTargets.get(i);
-				if (ambiguousSources.get(i) || !targets.contains(keep)) {
-					removeSources.add(CheckResponsePayload.Box.of(sourcePortals.get(i)));
-				}
-			}
-		}
-
 		List<CheckResponsePayload.Box> extraTargets = new ArrayList<>();
 		if (keep != null) {
 			for (PortalBox target : allTargets) {
@@ -181,7 +164,6 @@ public final class ServerPortalCheck {
 			allTargets.size(),
 			truncated,
 			List.copyOf(entries),
-			List.copyOf(removeSources),
 			List.copyOf(extraTargets),
 			keep == null ? null : CheckResponsePayload.Box.of(keep)
 		);

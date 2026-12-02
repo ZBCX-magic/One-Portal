@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented here.
 
+## 1.0.15
+
+- Removed the "source portals to remove/rebuild" line from `check`.
+- The extra destination portal line now says "must be removed" instead of "optional".
+
 ## 1.0.14
 
 - `check` now recommends which source portals to remove/rebuild: it keeps the destination portal

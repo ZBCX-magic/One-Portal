@@ -85,16 +85,11 @@ public final class CheckResultDisplay {
 			send(player, line.copy().withStyle(entry.hasTarget() ? ChatFormatting.GRAY : ChatFormatting.RED));
 		}
 
-		if (!payload.removeSources().isEmpty() || !payload.extraTargets().isEmpty()) {
+		if (!payload.extraTargets().isEmpty()) {
 			if (payload.keepTarget() != null) {
 				send(player, ClientMessages.info("oneportal.check.keep.target", Component.literal(payload.keepTarget().format())));
 			}
-			if (!payload.removeSources().isEmpty()) {
-				send(player, ClientMessages.warn("oneportal.check.remove.sources", formatBoxes(payload.removeSources())));
-			}
-			if (!payload.extraTargets().isEmpty()) {
-				send(player, ClientMessages.info("oneportal.check.remove.targets", formatBoxes(payload.extraTargets())));
-			}
+			send(player, ClientMessages.warn("oneportal.check.remove.targets", formatBoxes(payload.extraTargets())));
 		}
 
 		if (payload.distinctTargets() == 0) {
