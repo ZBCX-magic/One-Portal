@@ -23,7 +23,7 @@ Minecraft **1.21–26.3** / Fabric 模组。用烈焰棒框选一片区域后，
 
 | Minecraft | jar |
 | --- | --- |
-| 1.21、1.21.1、1.21.2、1.21.3、1.21.4、1.21.5、1.21.6、1.21.7 | `oneportal-<版本>-1.0.15.jar` |
+| 1.21、1.21.1、1.21.2、1.21.3、1.21.4、1.21.5、1.21.6、1.21.7 | `oneportal-<版本>-1.0.16.jar` |
 | 1.21.8 | 同上（`renderLineBox` 改为手动画线） |
 | 1.21.9、1.21.10 | 同上（Fabric 移除世界渲染事件，轮廓改为粒子点线） |
 | 1.21.11 | 同上（`Identifier`、新 Camera/渲染、Fabric 新世界渲染事件） |
@@ -57,7 +57,7 @@ Minecraft **1.21–26.3** / Fabric 模组。用烈焰棒框选一片区域后，
 ## 安装
 
 1. 安装你下载的 jar 所对应 Minecraft 版本的 Fabric Loader。
-2. 把该版本对应的 [Fabric API](https://modrinth.com/mod/fabric-api) 和 `oneportal-<版本>-1.0.15.jar` 放进 `mods/`。
+2. 把该版本对应的 [Fabric API](https://modrinth.com/mod/fabric-api) 和 `oneportal-<版本>-1.0.16.jar` 放进 `mods/`。
 3. 只在客户端装也可以使用 `where`；要用 `check`，服务端也要装同一个 jar。
 
 ## 使用
@@ -80,6 +80,7 @@ Minecraft **1.21–26.3** / Fabric 模组。用烈焰棒框选一片区域后，
 - 门分组按**完整包围盒 + 水平朝向 + 平面坐标**：轴 X 的门必须同一 Z，轴 Z 的门必须同一 X；前后/左右贴着但物理上不同的门不会合并。
 - 原版连接**不看朝向**：`check` 只判断每个门最近的目标门是否同一个；朝向不同只影响出口位置，不算链接失败。
 - 入口按**方块中心**缩放：33×33 的下界门跨度正好 256，可以被一个目标门覆盖；按方块边缘算成 264 是误报。
+- `check` 结尾会提示：玩家和怪物的传送门搜寻范围/进入位置不同，方块采样结果不代表玩家实际一定不串门，请以玩家实测为准。
 - 潜行 + 右键 = 清除选区。
 - 工具开关和自定义工具会保存到 `config/oneportal.json`，重启后保持。
 - 游戏内命令、动作栏和检查结果跟随客户端语言；内置 **en_us** / **zh_cn**。
@@ -173,7 +174,7 @@ Minecraft **1.21–26.3** / Fabric 模组。用烈焰棒框选一片区域后，
 
 ```bash
 ./scripts/build-1.21.sh
-# 产物：build/releases/oneportal-1.21-1.0.15.jar
+# 产物：build/releases/oneportal-1.21-1.0.16.jar
 ```
 
 只有明确要求全量时才构建 17 个版本：
@@ -210,7 +211,7 @@ src/common/resources/fabric.mod.json  模组元数据（processResources 展开�
 
 ## 验证
 
-- `./scripts/build-1.21.sh` → BUILD SUCCESSFUL，产出 `build/releases/oneportal-1.21-1.0.15.jar`。
+- `./scripts/build-1.21.sh` → BUILD SUCCESSFUL，产出 `build/releases/oneportal-1.21-1.0.16.jar`。
 - `common/PortalMath` 有独立的纯 JDK 断言测试（`tools/MathCheck.java`），覆盖 257/33、整扇门 footprint（含 257×257 门面只剩单点）、Y 建议和推荐点：
 
   ```bash

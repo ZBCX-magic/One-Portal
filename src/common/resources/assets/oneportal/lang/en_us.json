@@ -57,5 +57,6 @@
 	"oneportal.check.verdict.partial": "⚠ Same destination, but some portals create/unstable",
 	"oneportal.check.verdict.multi": "❌ Portal crossover: %s target portals",
 	"oneportal.check.keep.target": "Keep destination portal: %s",
-	"oneportal.check.remove.targets": "Extra destination portals (must be removed): %s"
+	"oneportal.check.remove.targets": "Extra destination portals (must be removed): %s",
+	"oneportal.check.entity_hint": "Note: players and mobs use different portal search ranges/entry positions; a player may still link differently. Verify with a player in game."
 }

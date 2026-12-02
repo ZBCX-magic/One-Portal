@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented here.
 
+## 1.0.16
+
+- Added a `check` hint: players and mobs use different portal search ranges/entry positions, so a
+  block-sampled check can still differ from what a player experiences. Verify with a player.
+
 ## 1.0.15
 
 - Removed the "source portals to remove/rebuild" line from `check`.

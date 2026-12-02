@@ -101,6 +101,8 @@ public final class CheckResultDisplay {
 		} else {
 			send(player, ClientMessages.error("oneportal.check.verdict.multi", payload.distinctTargets()));
 		}
+
+		send(player, ClientMessages.warn("oneportal.check.entity_hint"));
 	}
 
 
