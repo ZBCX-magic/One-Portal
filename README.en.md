@@ -43,8 +43,8 @@ the server, and never force-loads chunks.
 
 Hold a **blaze rod**:
 
-- Right click a block: corner 1
-- Left click a block: corner 2
+- Right click a block: corner 1 (a **yellow single-block outline** appears immediately)
+- Left click a block: corner 2 (the complete selection turns **orange**)
 - `[` / `]`: corner 1 / corner 2 (rebindable)
 - Sneak + right click: clear
 

@@ -39,7 +39,7 @@ Minecraft **1.21** / Fabric 模组。用烈焰棒框选一片区域后，计算�
 
 1. 主手拿着**烈焰棒**。
 2. **右键**一个方块 → 记录角 1；**左键**另一个方块 → 记录角 2；也可以按 **`[`** / **`]`**（按键设置里可改）。
-   橙色线框显示 3D 选区。
+   角 1 会立刻显示**黄色单格框**；两个角都选好后变成**橙色完整 3D 框**。
 3. 输入命令：
 
 | 命令 | 说明 |
@@ -137,7 +137,7 @@ Minecraft **1.21** / Fabric 模组。用烈焰棒框选一片区域后，计算�
 ## 构建与运行
 
 ```bash
-# 构建（产物 build/libs/oneportal-1.0.4.jar）
+# 构建（产物 build/libs/oneportal-1.0.5.jar）
 ./gradlew build
 
 # 开发客户端 / 服务端
@@ -173,7 +173,7 @@ src/main/resources/fabric.mod.json  模组元数据
 
 ## 验证
 
-- `./gradlew build` → BUILD SUCCESSFUL，产出 `build/libs/oneportal-1.0.4.jar`。
+- `./gradlew build` → BUILD SUCCESSFUL，产出 `build/libs/oneportal-1.0.5.jar`。
 - `common/PortalMath` 有独立的纯 JDK 断言测试（`tools/MathCheck.java`），覆盖 257/33、整扇门 footprint（含 257×257 门面只剩单点）、Y 建议和推荐点：
 
   ```bash

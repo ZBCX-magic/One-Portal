@@ -23,7 +23,7 @@ public final class SelectionRenderer {
 			return;
 		}
 
-		PortalBox box = Selection.box();
+		PortalBox box = Selection.displayBox();
 		PoseStack poseStack = context.matrixStack();
 		MultiBufferSource consumers = context.consumers();
 		if (box == null || poseStack == null || consumers == null) {
@@ -35,12 +35,16 @@ public final class SelectionRenderer {
 
 		poseStack.pushPose();
 		poseStack.translate(-camera.x, -camera.y, -camera.z);
+		boolean complete = Selection.isComplete();
 		LevelRenderer.renderLineBox(
 			poseStack,
 			lines,
 			box.minX(), box.minY(), box.minZ(),
 			box.maxX() + 1.0, box.maxY() + 1.0, box.maxZ() + 1.0,
-			1.0F, 0.55F, 0.1F, 1.0F
+			1.0F,
+			complete ? 0.55F : 0.9F,
+			complete ? 0.1F : 0.2F,
+			1.0F
 		);
 		poseStack.popPose();
 	}

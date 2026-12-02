@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented here.
 
+## 1.0.5
+
+- Draw a single-block outline at corner 1 immediately after the first right click / `[` key.
+  Incomplete selections are yellow; complete selections are orange.
+
 ## 1.0.4
 
 - Select corners with a camera raycast instead of vanilla interactions, so free-camera mods work.

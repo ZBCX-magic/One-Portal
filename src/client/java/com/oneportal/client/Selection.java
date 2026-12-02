@@ -68,6 +68,25 @@ public final class Selection {
 		);
 	}
 
+	/**
+	 * What the renderer should outline: the full box once both corners exist, otherwise a
+	 * single-block box at corner 1 so the new corner is visible immediately after right click
+	 * (or the {@code [} key).
+	 */
+	@Nullable
+	public static PortalBox displayBox() {
+		if (first == null) {
+			return null;
+		}
+		if (second == null) {
+			return new PortalBox(
+				first.getX(), first.getY(), first.getZ(),
+				first.getX(), first.getY(), first.getZ()
+			);
+		}
+		return box();
+	}
+
 	public static boolean matches(ResourceKey<Level> levelKey) {
 		return dimension != null && dimension.equals(levelKey);
 	}
