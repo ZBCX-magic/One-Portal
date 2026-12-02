@@ -1,0 +1,6 @@
+plugins {
+	id 'net.fabricmc.fabric-loom-remap' version "${loom_version}"
+}
+
+ext.sourceTrack = 'legacy'
+apply from: rootProject.file('gradle/track.gradle')

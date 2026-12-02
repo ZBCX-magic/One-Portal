@@ -9,5 +9,12 @@ pluginManagement {
 	}
 }
 
-// Should match your modid
 rootProject.name = 'oneportal'
+
+// Only one build track is configured per invocation: the remap and non-remap Loom plugins
+// cannot be mixed in one Gradle build. The build script passes -Ptrack=<legacy|modern|unobfuscated>.
+def targetTrack = gradle.startParameter.projectProperties['track']
+if (targetTrack == null || !(targetTrack in ['legacy', 'modern', 'unobfuscated'])) {
+	throw new GradleException('Pass -Ptrack=legacy|modern|unobfuscated (see scripts/build-all.sh)')
+}
+include targetTrack

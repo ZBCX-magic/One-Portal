@@ -1,37 +1,46 @@
-name: Build
+name: build
 
 on:
   push:
-    branches: [ main ]
   pull_request:
   workflow_dispatch:
-
-permissions:
-  contents: read
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { mc: '1.21',    track: legacy,       api: '0.102.0+1.21',    java: 21, variant: 7 }
+          - { mc: '1.21.1',  track: legacy,       api: '0.116.18+1.21.1', java: 21, variant: 7 }
+          - { mc: '1.21.2',  track: legacy,       api: '0.106.1+1.21.2',  java: 21, variant: 2 }
+          - { mc: '1.21.3',  track: legacy,       api: '0.114.1+1.21.3',  java: 21, variant: 2 }
+          - { mc: '1.21.4',  track: legacy,       api: '0.119.4+1.21.4',  java: 21, variant: 2 }
+          - { mc: '1.21.5',  track: legacy,       api: '0.128.2+1.21.5',  java: 21, variant: 2 }
+          - { mc: '1.21.6',  track: legacy,       api: '0.128.2+1.21.6',  java: 21, variant: 2 }
+          - { mc: '1.21.7',  track: legacy,       api: '0.129.0+1.21.7',  java: 21, variant: 2 }
+          - { mc: '1.21.8',  track: legacy,       api: '0.136.1+1.21.8',  java: 21, variant: 8 }
+          - { mc: '1.21.9',  track: legacy,       api: '0.134.1+1.21.9',  java: 21, variant: 9 }
+          - { mc: '1.21.10', track: legacy,       api: '0.138.4+1.21.10', java: 21, variant: 9 }
+          - { mc: '1.21.11', track: modern,       api: '0.141.6+1.21.11', java: 21, variant: 211 }
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Set up JDK 25
-        uses: actions/setup-java@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '25'
-
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
-
-      - name: Build
+          java-version: 25
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build ${{ matrix.mc }}
         run: |
-          chmod +x gradlew
-          ./gradlew build --no-daemon --stacktrace
-
-      - name: Upload jars
-        uses: actions/upload-artifact@v4
+          ./gradlew :${{ matrix.track }}:build \
+            -Ptrack=${{ matrix.track }} \
+            -Pmc_version=${{ matrix.mc }} \
+            -Pfabric_api_version=${{ matrix.api }} \
+            -Pjava_release=${{ matrix.java }} \
+            -Pvariant=${{ matrix.variant }} \
+            --no-configuration-cache
+      - uses: actions/upload-artifact@v4
         with:
-          name: oneportal
-          path: build/libs/*.jar
+          name: oneportal-${{ matrix.mc }}
+          path: ${{ matrix.track }}/build/libs/oneportal-${{ matrix.mc }}-*.jar

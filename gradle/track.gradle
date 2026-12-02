@@ -1,0 +1,98 @@
+// Shared configuration for the per-track subprojects.
+// Required properties: mc_version, fabric_api_version, java_release.
+// Optional: variant (source directory suffix, e.g. 21 or 26).
+
+def mcVersion = project.findProperty('mc_version')
+def apiVersion = project.findProperty('fabric_api_version')
+def javaRelease = (project.findProperty('java_release') ?: '21') as int
+def variant = project.findProperty('variant')
+if (mcVersion == null || apiVersion == null) {
+	throw new GradleException('Pass -Pmc_version=<version> -Pfabric_api_version=<api> (see versions/versions.json)')
+}
+
+version = rootProject.version
+group = 'com.oneportal'
+base.archivesName = "oneportal-${mcVersion}"
+
+def sourceTrack = project.ext.sourceTrack
+def variantDir = variant == null ? null : (project.name == 'legacy' ? "legacy${variant}" : project.name == 'unobfuscated' ? 'modern26' : "modern${variant}")
+
+loom {
+	splitEnvironmentSourceSets()
+}
+
+sourceSets {
+	main {
+		java.srcDirs = [project.file("../src/${sourceTrack}/main/java")]
+		resources.srcDirs = [rootProject.file('src/common/resources')]
+	}
+	client {
+		java.srcDirs = [project.file("../src/${sourceTrack}/client/java")]
+	}
+}
+
+if (variantDir != null) {
+	def variantMain = project.file("../src/${variantDir}/main/java")
+	def variantClient = project.file("../src/${variantDir}/client/java")
+	if (variantMain.exists()) {
+		sourceSets.main.java.srcDir(variantMain)
+	}
+	if (variantClient.exists()) {
+		sourceSets.client.java.srcDir(variantClient)
+	}
+}
+
+loom {
+	if (project.name != 'unobfuscated') {
+		mods {
+			"oneportal" {
+				sourceSet sourceSets.main
+				sourceSet sourceSets.client
+			}
+		}
+	}
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${mcVersion}"
+
+	if (project.name == 'unobfuscated') {
+		// Minecraft 26.1+ is unobfuscated: no mappings and no remap plugin.
+		implementation "net.fabricmc:fabric-loader:${loader_version}"
+		implementation "net.fabricmc.fabric-api:fabric-api:${apiVersion}"
+	} else {
+		mappings loom.officialMojangMappings()
+		modImplementation "net.fabricmc:fabric-loader:${loader_version}"
+		modImplementation "net.fabricmc.fabric-api:fabric-api:${apiVersion}"
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	options.release = javaRelease
+}
+
+java {
+	sourceCompatibility = JavaVersion.toVersion(javaRelease)
+	targetCompatibility = JavaVersion.toVersion(javaRelease)
+}
+
+def expandedVersion = project.version.toString()
+def expandedMcVersion = mcVersion.toString()
+def expandedJavaVersion = javaRelease.toString()
+
+processResources {
+	inputs.property 'version', expandedVersion
+	inputs.property 'minecraft_version', expandedMcVersion
+	inputs.property 'java_version', expandedJavaVersion
+	filesMatching('fabric.mod.json') {
+		expand version: expandedVersion, minecraft_version: expandedMcVersion, java_version: expandedJavaVersion
+	}
+}
+
+jar {
+	def projectName = project.name
+	inputs.property 'projectName', projectName
+	from(rootProject.file('LICENSE')) {
+		rename { "${it}_${projectName}" }
+	}
+}

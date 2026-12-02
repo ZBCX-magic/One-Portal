@@ -6,6 +6,15 @@ All notable changes to this project are documented here.
 
 - All user-facing text is localized through Minecraft language files.
 - Added English (`en_us`) and Chinese (`zh_cn`) translations; English is the fallback.
+- Multi-version branch: one jar per exact Minecraft version from 1.21 through 1.21.11,
+  with shared sources, per-version compatibility variants, and a CI build matrix.
+- 1.21.9/1.21.10 use a particle outline because their Fabric API no longer provides world-render events.
+
+## Unreleased
+
+- 26.1–26.3 are not built yet. Minecraft 26.x moved to SDL input, removed Fabric's key-binding
+  API, and replaced the world-render event/buffer API; the branch contains the unobfuscated
+  build track and a particle-based outline fallback, but the client input/render port is pending.
 
 ## 1.0.6
 

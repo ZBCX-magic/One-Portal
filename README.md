@@ -1,38 +1,52 @@
 # OnePortal
 
 <p align="center">
-  <img src="src/main/resources/assets/oneportal/icon.png" width="128" alt="OnePortal icon">
+  <img src="src/common/resources/assets/oneportal/icon.png" width="128" alt="OnePortal icon">
 </p>
 
 [![Build](https://github.com/ZBCX-magic/one-portal/actions/workflows/build.yml/badge.svg)](https://github.com/ZBCX-magic/one-portal/actions/workflows/build.yml)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
-![Minecraft 1.21](https://img.shields.io/badge/Minecraft-1.21-green)
+![Minecraft 1.21–1.21.11](https://img.shields.io/badge/Minecraft-1.21%E2%80%931.21.11-green)
 ![Fabric](https://img.shields.io/badge/Fabric-0.20.1%2B-orange)
 
 中文 | [English](README.en.md)
 
-Minecraft **1.21** / Fabric 模组。用烈焰棒框选一片区域后，计算“要让区域里所有下界传送门都连到同一个门，应该把那个门建在哪里”；如果客户端和服务端都装了本模组，还可以检查这些门现在是否已经串门。
+Minecraft **1.21–1.21.11** / Fabric 模组（26.x 待移植）。用烈焰棒框选一片区域后，计算“要让区域里所有下界传送门都连到同一个门，应该把那个门建在哪里”；如果客户端和服务端都装了本模组，还可以检查这些门现在是否已经串门。
 
 - 纯客户端的 `where` 计算**不依赖服务端**，在单人/原版服务器都能用。
 - 双端的 `check` 只读取服务端**已保存的传送门 POI 数据**，不会加载、生成或 tick 区块。
 - 不需要 Mixin，不注册方块/物品，不改原版传送门逻辑。
 
+## 多版本
+
+本分支为每个精确版本单独构建 jar，而不是一个 jar 声称兼容全部版本：
+
+| Minecraft | jar |
+| --- | --- |
+| 1.21、1.21.1、1.21.2、1.21.3、1.21.4、1.21.5、1.21.6、1.21.7 | `oneportal-<版本>-1.0.7.jar` |
+| 1.21.8 | 同上（`renderLineBox` 改为手动画线） |
+| 1.21.9、1.21.10 | 同上（Fabric 移除世界渲染事件，轮廓改为粒子点线） |
+| 1.21.11 | 同上（`Identifier`、新 Camera/渲染、Fabric 新世界渲染事件） |
+| 26.1–26.3 | **暂未提供**：26.x 改用 SDL 输入，移除 Fabric 按键 API 和世界渲染事件，需要单独移植；见 `versions/versions.json` 的 `status` |
+
+每个版本的 Fabric API 版本见 `versions/versions.json`。用 `scripts/build-all.sh` 可一次构建全部 1.21.x 版本。
+
 ## 环境
 
 | 项目 | 版本 |
 | --- | --- |
-| Minecraft | 1.21 |
-| Fabric Loader | 0.20.1 |
-| Fabric API | 0.102.0+1.21 |
-| 编译目标 | Java 21 |
-| 映射 | Mojang 官方映射 |
+| Minecraft | 1.21–1.21.11（每个版本单独 jar） |
+| Fabric Loader | 0.20.1+ |
+| Fabric API | 按 `versions/versions.json` 对应版本 |
+| 编译目标 | 1.21.x 为 Java 21 |
+| 映射 | Mojang 官方映射（26.x 未混淆，暂未构建） |
 
-> Gradle 需要 JDK 25（Fabric Loom 1.19 的要求），模组编译目标 Java 21。
+> Gradle 需要 JDK 25（Fabric Loom 1.19 的要求），1.21.x 模组编译目标 Java 21。
 
 ## 安装
 
-1. 安装 Minecraft 1.21 对应的 Fabric Loader。
-2. 把 [Fabric API](https://modrinth.com/mod/fabric-api) 和 `oneportal-<version>.jar` 放进 `mods/`。
+1. 安装你下载的 jar 所对应 Minecraft 版本的 Fabric Loader。
+2. 把该版本对应的 [Fabric API](https://modrinth.com/mod/fabric-api) 和 `oneportal-<版本>-1.0.7.jar` 放进 `mods/`。
 3. 只在客户端装也可以使用 `where`；要用 `check`，服务端也要装同一个 jar。
 
 ## 使用
