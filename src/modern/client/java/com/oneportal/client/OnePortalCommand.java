@@ -45,10 +45,7 @@ public final class OnePortalCommand {
 			.executes(context -> help(context.getSource()))
 			.then(CommandCompat.literal("help").executes(context -> help(context.getSource())))
 			.then(CommandCompat.literal("where").executes(context -> where(context.getSource())))
-			.then(CommandCompat.literal("check")
-				.executes(context -> check(context.getSource(), false))
-				.then(CommandCompat.literal("all")
-					.executes(context -> check(context.getSource(), true))))
+			.then(CommandCompat.literal("check").executes(context -> check(context.getSource())))
 			.then(CommandCompat.literal("clear").executes(context -> clear(context.getSource())))
 			.then(CommandCompat.literal("enable").executes(context -> enable(context.getSource())))
 			.then(CommandCompat.literal("disable").executes(context -> disable(context.getSource())))
@@ -74,7 +71,7 @@ public final class OnePortalCommand {
 			"oneportal.cmd.help.header", toolName(ToolSettings.tool()), state()
 		));
 		helpLine(source, "/oneportal where", "oneportal.cmd.help.where");
-		helpLine(source, "/oneportal check [all]", "oneportal.cmd.help.check");
+		helpLine(source, "/oneportal check", "oneportal.cmd.help.check");
 		helpLine(source, "/oneportal clear", "oneportal.cmd.help.clear");
 		helpLine(source, "/oneportal enable|disable", "oneportal.cmd.help.enable_disable");
 		helpLine(source, "/oneportal no-note", "oneportal.cmd.help.no_note");
@@ -265,7 +262,7 @@ public final class OnePortalCommand {
 		return 1;
 	}
 
-	private static int check(FabricClientCommandSource source, boolean detailed) {
+	private static int check(FabricClientCommandSource source) {
 		Target target = requireSelection(source);
 		if (target == null) {
 			return 0;
@@ -280,7 +277,6 @@ public final class OnePortalCommand {
 			return 0;
 		}
 
-		CheckResultDisplay.setDetailed(detailed);
 		ClientPlayNetworking.send(new CheckRequestPayload(
 			target.dimension().identifier(),
 			box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ()

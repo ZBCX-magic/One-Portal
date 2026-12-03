@@ -9,19 +9,10 @@ import net.minecraft.network.chat.Component;
 
 /** Formats the server's answer in chat. */
 public final class CheckResultDisplay {
-	private static boolean detailed;
-
 	private CheckResultDisplay() {
 	}
 
-	/** Set by the command before sending a request; read when the response arrives. */
-	public static void setDetailed(boolean value) {
-		detailed = value;
-	}
-
 	public static void handle(Minecraft client, CheckResponsePayload payload) {
-		boolean showEntries = detailed;
-		detailed = false;
 		LocalPlayer player = client.player;
 		if (player == null) {
 			return;
@@ -69,30 +60,6 @@ public final class CheckResultDisplay {
 		}
 		send(player, ClientMessages.info(header));
 
-		if (showEntries) {
-			List<CheckResponsePayload.Entry> entries = payload.entries();
-			for (int i = 0; i < entries.size(); i++) {
-				CheckResponsePayload.Entry entry = entries.get(i);
-			Component source = Component.literal("(" + entry.srcX() + "," + entry.srcY() + "," + entry.srcZ() + ")");
-			Component line;
-			if (entry.hasTarget()) {
-				Component destination = Component.literal(
-					"(" + entry.dstX() + "," + entry.dstY() + "," + entry.dstZ() + ")"
-				);
-				line = Component.translatable("oneportal.check.entry", i + 1, source, destination);
-				int yDelta = entry.dstY() - entry.srcY();
-				if (Math.abs(yDelta) > 16) {
-					line = line.copy().append(Component.translatable("oneportal.check.y_delta", yDelta));
-				}
-			} else {
-				line = Component.translatable("oneportal.check.entry.new", i + 1, source);
-			}
-			if (entry.ambiguous()) {
-				line = line.copy().append(Component.literal(" ⚠"));
-			}
-				send(player, line.copy().withStyle(entry.hasTarget() ? ChatFormatting.GRAY : ChatFormatting.RED));
-			}
-		}
 
 		if (!payload.extraTargets().isEmpty()) {
 			if (payload.keepTarget() != null) {

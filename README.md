@@ -35,12 +35,12 @@ Minecraft **1.21–26.3** / Fabric 模组。用烈焰棒框选一片区域后，
 
 ```bash
 ./scripts/build-1.21.sh
-# 当前产物：build/releases/oneportal-1.21-1.0.21.jar
+# 当前产物：build/releases/oneportal-1.21-1.0.22.jar
 ```
 
 只有明确要求“构建全部版本”时才运行 `./scripts/build-all.sh`，或手动触发 GitHub Actions 的 **build-all** 工作流；普通 push/PR 只跑 1.21。每个版本对应的 Fabric API 版本见 `versions/versions.json`。
 
-> 本次按约定只构建 **1.21** 的 `1.0.21`；其他版本源码已同步，当前可用的全量 jar 是 `1.0.20`。日常改动仍只构建 1.21，全量构建需明确要求。
+> 本次按约定只构建 **1.21** 的 `1.0.22`；其他版本源码已同步，当前可用的全量 jar 是 `1.0.20`。日常改动仍只构建 1.21，全量构建需明确要求。
 
 ### 快捷键
 
@@ -66,7 +66,7 @@ Minecraft **1.21–26.3** / Fabric 模组。用烈焰棒框选一片区域后，
 ## 安装
 
 1. 安装你下载的 jar 所对应 Minecraft 版本的 Fabric Loader。
-2. 把该版本对应的 [Fabric API](https://modrinth.com/mod/fabric-api) 和 jar 放进 `mods/`：1.21 用 `oneportal-1.21-1.0.21.jar`，其他版本在全量 1.0.21 构建前使用当前的 `1.0.20` jar。
+2. 把该版本对应的 [Fabric API](https://modrinth.com/mod/fabric-api) 和 jar 放进 `mods/`：1.21 用 `oneportal-1.21-1.0.22.jar`，其他版本在全量 1.0.22 构建前使用当前的 `1.0.20` jar。
 3. 只在客户端装也可以使用 `where`；要用 `check`，服务端也要装同一个 jar。
 
 ## 使用
@@ -79,7 +79,7 @@ Minecraft **1.21–26.3** / Fabric 模组。用烈焰棒框选一片区域后，
 | 命令 | 说明 |
 | --- | --- |
 | `/oneportal where`（别名 `/plink where`） | 扫描选区内的下界传送门，计算目标维度里那个“总门”的推荐建造点（需要身处选区维度） |
-| `/oneportal check [all]` | 双端检查：实际目标门、是否只对应一个门、需要拆除的多余目标门；`all` 额外显示每个门的条目（可跨维度执行） |
+| `/oneportal check` | 双端检查：实际目标门、是否只对应一个门、需要拆除的多余目标门（可跨维度执行） |
 | `/oneportal no-note` | 隐藏/显示 `where` 和 `check` 结尾提示；再次输入恢复 |
 | `/oneportal clear` | 清除选区 |
 | `/oneportal help` | 列出所有命令及说明 |
@@ -103,9 +103,7 @@ Minecraft **1.21–26.3** / Fabric 模组。用烈焰棒框选一片区域后，
 
 ### `check` 的输出
 
-成功时大致是：
-
-默认不显示每个门的 `#1..#N` 条目，只显示摘要：
+成功时只显示摘要，不显示每个门的 `#1..#N` 条目：
 
 ```text
 [OnePortal] 检查: 3 门（15 方块）→ 2 个目标
@@ -114,30 +112,6 @@ Minecraft **1.21–26.3** / Fabric 模组。用烈焰棒框选一片区域后，
 [OnePortal] 由于传送门搜索的起点是进门实体的实体坐标，而不是方块坐标，所以从边缘进入仍可能串门
 [OnePortal] （输入 /oneportal no-note 隐藏本提示）
 ```
-
-需要逐个门查看时用：
-
-```text
-/oneportal check all
-```
-
-```text
-[OnePortal] 检查: 3 门（15 方块）→ 2 个目标
-[OnePortal] #1 (0,64,0) → (1,64,0)
-[OnePortal] #2 (16,64,0) → (17,64,0)
-[OnePortal] #3 (32,64,0) → (1,64,0)
-[OnePortal] 保留目标门: (1,64,0)
-[OnePortal] 多余目标门（需要拆除）: (17,64,0)
-[OnePortal] 由于传送门搜索的起点是进门实体的实体坐标，而不是方块坐标，所以从边缘进入仍可能串门
-[OnePortal] （输入 /oneportal no-note 隐藏本提示）
-```
-
-- 保留目标门只有在其**他目标门拆除后，所有源门仍会连到它**时才成立。
-- 同时有多个合格目标门时，选离 `where` 理想位置最近的那个。
-- 没有任何合格目标门时，只隐藏“保留目标门”那行；所有目标门仍会列入“多余目标门（需要拆除）”。
-- 有合格目标门时，其余目标门全部列为“需要拆除”。
-- 不再输出“需要拆掉/重建的源门”。
-- 默认不显示门条目；`check all` 显示服务端返回的全部条目（服务端最多 4096 条，超过会在头部标记截断）。
 
 ### `where` 的输出
 
@@ -178,7 +152,7 @@ Minecraft **1.21–26.3** / Fabric 模组。用烈焰棒框选一片区域后，
 
 - 只支持主世界 ↔ 下界；其它维度会提示不支持。
 - 客户端选区限制是 **1024 个 XZ 区块列**（32×32 区块，约 512×512 格），不按 3D 体积限制；Y 方向可以跨全高，空 section 会被扫描器跳过。
-- 双端 `check` 服务端上限：X/Z 跨度 512、Y 跨度 384；条目最多 4096。
+- 双端 `check` 服务端上限：X/Z 跨度 512、Y 跨度 384；源门超过 4096 个会标记截断。
 - `check` 的服务端门分组边距是 512 格，覆盖 33×33 和 257×257 这类大门；不会只截取最近 21 格。
 - 目标维度地形无法在不加载区块的前提下检查；推荐 Y 已按目标高度夹过，但仍需确认实际空间。
 - 目标维度已有别的门时，新门可能不是“最近的门”；请用 `check` 验证。
@@ -190,7 +164,7 @@ Minecraft **1.21–26.3** / Fabric 模组。用烈焰棒框选一片区域后，
 
 ```bash
 ./scripts/build-1.21.sh
-# 产物：build/releases/oneportal-1.21-1.0.21.jar
+# 产物：build/releases/oneportal-1.21-1.0.22.jar
 ```
 
 只有明确要求全量时才构建 17 个版本：
@@ -217,7 +191,7 @@ src/*/main/java/com/oneportal/net/           payloads
 
 ## 验证
 
-- `./scripts/build-1.21.sh` → BUILD SUCCESSFUL，产出 `build/releases/oneportal-1.21-1.0.21.jar`。
+- `./scripts/build-1.21.sh` → BUILD SUCCESSFUL，产出 `build/releases/oneportal-1.21-1.0.22.jar`。
 - `PortalMath` 的纯 JDK 断言测试（`tools/MathCheck.java`）：
 
   ```bash

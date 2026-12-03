@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented here.
 
+## 1.0.22
+
+- Removed `/oneportal check all` and the per-portal entry display. `check` now always prints only
+  the summary, the keep/extra-target lines, the verdict and the optional note.
+
 ## 1.0.21
 
 - Raised the `check` entry cap from 256 to **4096**; `check all` now shows every portal returned
