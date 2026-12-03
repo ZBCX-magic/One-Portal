@@ -57,5 +57,8 @@
 	"oneportal.check.verdict.multi": "❌ Portal crossover: %s target portals",
 	"oneportal.check.keep.target": "Keep destination portal: %s",
 	"oneportal.check.remove.targets": "Extra destination portals (must be removed): %s",
-	"oneportal.entity_hint": "Note: players and mobs use different portal search ranges; a player may still link differently. Treat the mob result as the reference."
+	"oneportal.entity_hint": "Portal search starts at the entering entity's position, not the block coordinate, so entering from the edge can still link differently.\n(Use /oneportal no-note to hide this note.)",
+	"oneportal.cmd.help.no_note": "Hide/show the where and check note",
+	"oneportal.cmd.note.hidden": "Note hidden. Run /oneportal no-note again to show it.",
+	"oneportal.cmd.note.shown": "Note shown again."
 }

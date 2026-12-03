@@ -57,5 +57,8 @@
 	"oneportal.check.verdict.multi": "❌ 串门: %s 个目标门",
 	"oneportal.check.keep.target": "保留目标门: %s",
 	"oneportal.check.remove.targets": "多余目标门（需要拆除）: %s",
-	"oneportal.entity_hint": "提示：玩家和怪物的传送门搜寻范围不同，玩家实际走仍可能串门，请以怪物为准。"
+	"oneportal.entity_hint": "由于传送门搜索的起点是进门实体的实体坐标，而不是方块坐标，所以从边缘进入仍可能串门\n（输入 /oneportal no-note 隐藏本提示）",
+	"oneportal.cmd.help.no_note": "隐藏/显示 where 和 check 的提示",
+	"oneportal.cmd.note.hidden": "已隐藏 where/check 提示；再次输入 /oneportal no-note 可恢复。",
+	"oneportal.cmd.note.shown": "已恢复 where/check 提示。"
 }

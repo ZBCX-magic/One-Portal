@@ -54,6 +54,7 @@ public final class OnePortalCommand {
 			.then(ClientCommandManager.literal("clear").executes(context -> clear(context.getSource())))
 			.then(ClientCommandManager.literal("enable").executes(context -> enable(context.getSource())))
 			.then(ClientCommandManager.literal("disable").executes(context -> disable(context.getSource())))
+			.then(ClientCommandManager.literal("no-note").executes(context -> toggleNote(context.getSource())))
 			.then(ClientCommandManager.literal("tool")
 				.executes(context -> toolStatus(context.getSource()))
 				.then(ClientCommandManager.literal("hand").executes(context -> toolHand(context.getSource())))
@@ -78,6 +79,7 @@ public final class OnePortalCommand {
 		helpLine(source, "/oneportal check [all]", "oneportal.cmd.help.check");
 		helpLine(source, "/oneportal clear", "oneportal.cmd.help.clear");
 		helpLine(source, "/oneportal enable|disable", "oneportal.cmd.help.enable_disable");
+		helpLine(source, "/oneportal no-note", "oneportal.cmd.help.no_note");
 		helpLine(source, "/oneportal tool [hand|reset|<item>]", "oneportal.cmd.help.tool");
 		helpLine(source, "/oneportal help", "oneportal.cmd.help.help");
 		return 1;
@@ -258,7 +260,9 @@ public final class OnePortalCommand {
 		if (scan.truncated()) {
 			source.sendFeedback(ClientMessages.warn("oneportal.cmd.where.truncated_after"));
 		}
-		source.sendFeedback(ClientMessages.warn("oneportal.entity_hint"));
+		if (ToolSettings.showNote()) {
+			source.sendFeedback(ClientMessages.warn("oneportal.entity_hint"));
+		}
 
 		return 1;
 	}
@@ -286,6 +290,13 @@ public final class OnePortalCommand {
 		source.sendFeedback(ClientMessages.info(
 			"oneportal.cmd.check.sent", dimensionName(target.dimension())
 		));
+		return 1;
+	}
+
+	private static int toggleNote(FabricClientCommandSource source) {
+		boolean show = !ToolSettings.showNote();
+		ToolSettings.setShowNote(show);
+		source.sendFeedback(ClientMessages.info(show ? "oneportal.cmd.note.shown" : "oneportal.cmd.note.hidden"));
 		return 1;
 	}
 

@@ -27,6 +27,7 @@ public final class ToolSettings {
 	private static final String DEFAULT_TOOL = "minecraft:blaze_rod";
 
 	private static boolean enabled = true;
+	private static boolean showNote = true;
 	private static Item tool = Items.BLAZE_ROD;
 	private static Path path;
 
@@ -45,6 +46,7 @@ public final class ToolSettings {
 				return;
 			}
 			enabled = data.enabled;
+			showNote = data.showNote;
 			ResourceLocation id = data.tool == null ? null : ResourceLocation.tryParse(data.tool);
 			Item resolved = id == null ? null : RegistryCompat.item(id);
 			if (resolved != null && resolved != Items.AIR) {
@@ -57,6 +59,10 @@ public final class ToolSettings {
 
 	public static boolean enabled() {
 		return enabled;
+	}
+
+	public static boolean showNote() {
+		return showNote;
 	}
 
 	public static boolean isTool(ItemStack stack) {
@@ -76,6 +82,11 @@ public final class ToolSettings {
 		save();
 	}
 
+	public static void setShowNote(boolean value) {
+		showNote = value;
+		save();
+	}
+
 	public static void setTool(Item item) {
 		if (item == null || item == Items.AIR) {
 			return;
@@ -90,6 +101,7 @@ public final class ToolSettings {
 		}
 		Data data = new Data();
 		data.enabled = enabled;
+		data.showNote = showNote;
 		data.tool = toolId() == null ? DEFAULT_TOOL : toolId().toString();
 		try {
 			Files.createDirectories(path.getParent());
@@ -101,6 +113,7 @@ public final class ToolSettings {
 
 	private static final class Data {
 		private boolean enabled = true;
+		private boolean showNote = true;
 		private String tool = DEFAULT_TOOL;
 	}
 }

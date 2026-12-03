@@ -4,6 +4,7 @@ import com.oneportal.common.PortalAxis;
 import com.oneportal.common.PortalBox;
 import com.oneportal.common.WorldHeightCompat;
 import com.oneportal.common.PortalGroups;
+import com.oneportal.common.PortalMath;
 import com.oneportal.net.CheckResponsePayload;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -30,7 +31,7 @@ public final class ServerPortalCheck {
 	private static final int MAX_VERTICAL_SPAN = 384;
 	private static final int MAX_COORDINATE = 30_000_000;
 	/** Payload safety limit; the client is told when the list was cut. */
-	private static final int MAX_ENTRIES = 256;
+	private static final int MAX_ENTRIES = 4096;
 	/**
 	 * The mod supports portals much larger than vanilla's 21-block limit. Grouping must include the
 	 * whole portal, otherwise a 33x33 (or 257x257) target is cut into a smaller box and different
@@ -102,7 +103,6 @@ public final class ServerPortalCheck {
 
 		Set<PortalBox> allTargets = new LinkedHashSet<>();
 		List<CheckResponsePayload.Entry> entries = new ArrayList<>();
-		List<Set<PortalBox>> resolvedTargets = new ArrayList<>();
 		boolean truncated = sourcePortals.size() > MAX_ENTRIES;
 		int limit = Math.min(sourcePortals.size(), MAX_ENTRIES);
 
@@ -121,7 +121,6 @@ public final class ServerPortalCheck {
 			}
 
 			boolean ambiguous = targets.size() > 1 || (missing && !targets.isEmpty());
-			resolvedTargets.add(Set.copyOf(targets));
 			allTargets.addAll(targets);
 			PortalBox shown = targets.isEmpty() ? null : targets.iterator().next();
 			entries.add(new CheckResponsePayload.Entry(
@@ -134,28 +133,22 @@ public final class ServerPortalCheck {
 			));
 		}
 
-		Map<PortalBox, Integer> targetCounts = new HashMap<>();
-		for (Set<PortalBox> targets : resolvedTargets) {
-			for (PortalBox target : targets) {
-				targetCounts.merge(target, 1, Integer::sum);
-			}
-		}
-
 		PortalBox keep = null;
-		int bestCount = -1;
-		for (Map.Entry<PortalBox, Integer> candidate : targetCounts.entrySet()) {
-			if (candidate.getValue() > bestCount || (candidate.getValue() == bestCount && betterBox(candidate.getKey(), keep))) {
-				keep = candidate.getKey();
-				bestCount = candidate.getValue();
-			}
+		if (!truncated) {
+			int destinationMinY = destinationType.minY();
+			int destinationMaxY = destinationType.minY() + destinationType.height() - 1;
+			keep = findKeepTarget(
+				sourcePortals, allTargets, scale, radius,
+				destinationIsNether, destinationMinY, destinationMaxY
+			);
 		}
 
 		List<CheckResponsePayload.Box> extraTargets = new ArrayList<>();
-		if (keep != null) {
-			for (PortalBox target : allTargets) {
-				if (!target.equals(keep)) {
-					extraTargets.add(CheckResponsePayload.Box.of(target));
-				}
+		for (PortalBox target : allTargets) {
+			// With no valid keep target, the keep line is hidden but every target portal is still
+			// listed as needing removal. Do not hide the actionable removal line.
+			if (keep == null || !target.equals(keep)) {
+				extraTargets.add(CheckResponsePayload.Box.of(target));
 			}
 		}
 
@@ -224,6 +217,76 @@ public final class ServerPortalCheck {
 			}
 		}
 
+		return best;
+	}
+
+	/**
+	 * A destination portal is a valid keep candidate only if, after every other destination is
+	 * removed, every selected source portal still resolves to it. This is a portal-level test:
+	 * different blocks of the same candidate may serve different entry points.
+	 */
+	private static PortalBox findKeepTarget(
+		List<PortalBox> sources, Set<PortalBox> targets, double scale, int radius,
+		boolean destinationIsNether, int destinationMinY, int destinationMaxY
+	) {
+		if (sources.isEmpty() || targets.isEmpty()) {
+			return null;
+		}
+
+		PortalMath.SolveResult ideal = PortalMath.solve(
+			sources, scale, destinationIsNether, destinationMinY, destinationMaxY
+		);
+		double idealX;
+		double idealY;
+		double idealZ;
+		if (ideal.feasible()) {
+			idealX = ideal.targetX();
+			idealY = ideal.targetY();
+			idealZ = ideal.targetZ();
+		} else {
+			double sumX = 0.0;
+			double sumY = 0.0;
+			double sumZ = 0.0;
+			for (PortalBox source : sources) {
+				sumX += source.centerX() * scale;
+				sumY += (source.minY() + source.maxY()) / 2.0;
+				sumZ += source.centerZ() * scale;
+			}
+			idealX = sumX / sources.size();
+			idealZ = sumZ / sources.size();
+			int yLow = destinationMinY + 1;
+			int yHigh = Math.max(yLow, destinationMaxY - 3);
+			idealY = Math.max(yLow, Math.min(yHigh, sumY / sources.size()));
+		}
+
+		PortalBox best = null;
+		double bestDistance = Double.MAX_VALUE;
+		for (PortalBox candidate : targets) {
+			boolean valid = true;
+			for (PortalBox source : sources) {
+				int minX = floor((source.minX() + 0.5) * scale);
+				int maxX = floor((source.maxX() + 0.5) * scale);
+				int minZ = floor((source.minZ() + 0.5) * scale);
+				int maxZ = floor((source.maxZ() + 0.5) * scale);
+				if (candidate.maxX() < maxX - radius || candidate.minX() > minX + radius
+					|| candidate.maxZ() < maxZ - radius || candidate.minZ() > minZ + radius) {
+					valid = false;
+					break;
+				}
+			}
+			if (!valid) {
+				continue;
+			}
+
+			double dx = candidate.centerX() - idealX;
+			double dy = (candidate.minY() + candidate.maxY() + 1) / 2.0 - idealY;
+			double dz = candidate.centerZ() - idealZ;
+			double distance = dx * dx + dy * dy + dz * dz;
+			if (distance < bestDistance || (distance == bestDistance && betterBox(candidate, best))) {
+				best = candidate;
+				bestDistance = distance;
+			}
+		}
 		return best;
 	}
 

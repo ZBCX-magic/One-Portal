@@ -39,15 +39,15 @@ The source supports 17 exact releases, one jar each:
 
 ```bash
 ./scripts/build-1.21.sh
-# current artifact: build/releases/oneportal-1.21-1.0.20.jar
+# current artifact: build/releases/oneportal-1.21-1.0.21.jar
 ```
 
 Run `./scripts/build-all.sh`, or manually trigger the **build-all** GitHub Actions workflow, only
 when the full matrix is explicitly requested. Push/PR builds run 1.21 only. The Fabric API version
 for each Minecraft version is listed in `versions/versions.json`.
 
-> All 17 **1.0.20** jars were built for this release. Normal changes still build only 1.21; a full
-> rebuild happens only on explicit request.
+> This change builds only **1.21** at `1.0.21`. The source for the other versions is updated; their
+> current full set is `1.0.20`. Normal changes build only 1.21; a full rebuild needs an explicit request.
 
 ### Shortcuts
 
@@ -71,8 +71,9 @@ for each Minecraft version is listed in `versions/versions.json`.
 ## Installation
 
 1. Install Fabric Loader for the Minecraft version matching your jar.
-2. Put the matching [Fabric API](https://modrinth.com/mod/fabric-api) and
-   `oneportal-<version>-1.0.20.jar` into `mods/`.
+2. Put the matching [Fabric API](https://modrinth.com/mod/fabric-api) and the jar into `mods/`:
+   use `oneportal-1.21-1.0.21.jar` for 1.21, and the current `1.0.20` jars for the other versions
+   until a full 1.0.21 build is made.
 3. For `/oneportal check`, install the mod on the server too. `/oneportal where` works with only
    the client mod.
 
@@ -99,6 +100,7 @@ Commands (`/plink` is an alias):
 | --- | --- |
 | `/oneportal where` | Find the recommended destination portal position. The player must be in the selection dimension. |
 | `/oneportal check [all]` | Ask the server which destination portal each selected portal uses, whether they share one target, and which **extra destination portals must be removed**. `all` also prints every portal entry. Works across dimensions with the mod on both sides. |
+| `/oneportal no-note` | Hide/show the note at the end of `where` and `check`; run again to restore |
 | `/oneportal clear` | Clear the selection |
 | `/oneportal help` | List all commands and what they do |
 | `/oneportal enable` | Enable the selection tool |
@@ -113,8 +115,9 @@ Commands (`/plink` is an alias):
   link eligibility.
 - Entry positions use **block centres**: a 33x33 Nether portal spans exactly 256 blocks and can be
   covered by one target. Block-edge math produced 264 and a false "cannot cover".
-- `check` and `where` end with a note that players and mobs use different portal search ranges; a
-  player may still link differently, so treat the mob result as the reference.
+- `check` and `where` end with a note: portal search starts at the entering entity's position, not the
+  block coordinate, so entering from the edge can still link differently. Use `/oneportal no-note`
+  to hide or restore it.
 - Selections are 3D and are kept when changing dimensions. `where` needs the selection's dimension
   loaded on the client; `check` can run from either dimension.
 
@@ -128,8 +131,9 @@ By default the per-portal `#1..#N` entries are omitted:
 [OnePortal] Check: 3 portals (15 blocks) -> 2 targets
 [OnePortal] Keep destination portal: (1,64,0)
 [OnePortal] Extra destination portals (must be removed): (17,64,0)
-[OnePortal] Note: players and mobs use different portal search ranges; a player may still link
-  differently. Treat the mob result as the reference.
+[OnePortal] Portal search starts at the entering entity's position, not the block coordinate, so
+  entering from the edge can still link differently.
+[OnePortal] (Use /oneportal no-note to hide this note.)
 ```
 
 Use `/oneportal check all` to show every entry:
@@ -141,14 +145,17 @@ Use `/oneportal check all` to show every entry:
 [OnePortal] #3 (32,64,0) -> (1,64,0)
 [OnePortal] Keep destination portal: (1,64,0)
 [OnePortal] Extra destination portals (must be removed): (17,64,0)
-[OnePortal] Note: players and mobs use different portal search ranges; a player may still link
-  differently. Treat the mob result as the reference.
+[OnePortal] Portal search starts at the entering entity's position, not the block coordinate, so
+  entering from the edge can still link differently.
+[OnePortal] (Use /oneportal no-note to hide this note.)
 ```
 
-- The kept destination is the one selected by the most source portals.
-- The other destinations are listed as **must be removed**; run `check` again after removal.
+- A destination can be kept only if **every source portal would still resolve to it after all other destinations are removed**.
+- If several destinations qualify, the one closest to the `where` ideal position is kept.
+- If none qualify, only the keep line is hidden; every destination portal is still listed as **must be removed**.
+- When a keep target exists, all other destinations are listed as **must be removed**.
 - The old "source portals to remove/rebuild" line is gone.
-- The default output omits entries. `check all` prints every entry returned by the server (up to 256; the header marks truncation).
+- The default output omits entries. `check all` prints every entry returned by the server (up to 4096; the header marks truncation).
 
 ### `where` output
 
@@ -201,7 +208,7 @@ OnePortal's model:
 - Overworld ↔ Nether only; other dimensions are rejected.
 - Client selection: at most 1024 XZ chunk columns (about 512x512 blocks); no 3D volume cap. Y can span
   the full height; empty sections are skipped.
-- Server `check`: X/Z span 512, Y span 384, at most 256 entries.
+- Server `check`: X/Z span 512, Y span 384, at most 4096 entries.
 - Server portal grouping margin is 512 blocks, so 33x33 and 257x257 doors are not cut down to a
   21-block box.
 - Destination terrain cannot be checked without loading chunks; the recommended Y is clamped to the
@@ -215,7 +222,7 @@ Normal changes build 1.21 only:
 
 ```bash
 ./scripts/build-1.21.sh
-# build/releases/oneportal-1.21-1.0.20.jar
+# build/releases/oneportal-1.21-1.0.21.jar
 ```
 
 Full 17-version matrix only on explicit request:
@@ -242,7 +249,7 @@ src/*/main/java/com/oneportal/net/            payloads
 
 ## Verification
 
-- `./scripts/build-1.21.sh` builds `build/releases/oneportal-1.21-1.0.20.jar`.
+- `./scripts/build-1.21.sh` builds `build/releases/oneportal-1.21-1.0.21.jar`.
 - Pure-JDK `PortalMath` assertions (`tools/MathCheck.java`):
 
   ```bash

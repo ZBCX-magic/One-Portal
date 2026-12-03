@@ -30,8 +30,8 @@ for entry in "${entries[@]}"; do
     tail -40 "build/logs/$mc.log"
     exit 1
   fi
-  cp "$track/build/libs/oneportal-$mc-1.0.20.jar" "build/releases/oneportal-$mc-1.0.20.jar"
-  echo "OK: build/releases/oneportal-$mc-1.0.20.jar"
+  cp "$track/build/libs/oneportal-$mc-1.0.21.jar" "build/releases/oneportal-$mc-1.0.21.jar"
+  echo "OK: build/releases/oneportal-$mc-1.0.21.jar"
 done
 
 echo "All versions built into build/releases/"

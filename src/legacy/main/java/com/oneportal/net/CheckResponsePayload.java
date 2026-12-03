@@ -61,7 +61,7 @@ public record CheckResponsePayload(
 			int distinct = buffer.readVarInt();
 			boolean truncated = buffer.readBoolean();
 			int size = buffer.readVarInt();
-			int max = Math.min(size, 256);
+			int max = Math.min(size, 4096);
 			List<Entry> entries = new ArrayList<>(max);
 			for (int i = 0; i < size; i++) {
 				int srcX = buffer.readVarInt();

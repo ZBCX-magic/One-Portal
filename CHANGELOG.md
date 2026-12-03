@@ -2,6 +2,17 @@
 
 All notable changes to this project are documented here.
 
+## 1.0.21
+
+- Raised the `check` entry cap from 256 to **4096**; `check all` now shows every portal returned
+  for large selections. Default `check` still omits the per-portal entries.
+- Changed the edge-entry note to talk about the entering entity's position and added
+  `/oneportal no-note` to hide/show the note in `where` and `check`.
+- `check` now keeps a target only if every source portal would still resolve to it after all other
+  target portals are removed. Multiple valid targets pick the one closest to the ideal position;
+  if none qualify, only the keep line is hidden, and all target portals are listed for removal.
+- If you only see 4 entries, you are likely on 1.0.19; 1.0.20+ requires `/oneportal check all`.
+
 ## 1.0.20
 
 - `check` no longer prints the `#1..#4` entry lines by default.
