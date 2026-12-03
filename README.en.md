@@ -46,8 +46,8 @@ Run `./scripts/build-all.sh`, or manually trigger the **build-all** GitHub Actio
 when the full matrix is explicitly requested. Push/PR builds run 1.21 only. The Fabric API version
 for each Minecraft version is listed in `versions/versions.json`.
 
-> This change builds only **1.21** at `1.0.22`. The source for the other versions is updated; their
-> current full set is `1.0.20`. Normal changes build only 1.21; a full rebuild needs an explicit request.
+> All **17** `1.0.22` jars were built for this release (1.21–26.3). Normal changes still build only
+> 1.21; a full rebuild needs an explicit request.
 
 ### Shortcuts
 
@@ -71,9 +71,8 @@ for each Minecraft version is listed in `versions/versions.json`.
 ## Installation
 
 1. Install Fabric Loader for the Minecraft version matching your jar.
-2. Put the matching [Fabric API](https://modrinth.com/mod/fabric-api) and the jar into `mods/`:
-   use `oneportal-1.21-1.0.22.jar` for 1.21, and the current `1.0.20` jars for the other versions
-   until a full 1.0.22 build is made.
+2. Put the matching [Fabric API](https://modrinth.com/mod/fabric-api) and
+   `oneportal-<version>-1.0.22.jar` into `mods/`.
 3. For `/oneportal check`, install the mod on the server too. `/oneportal where` works with only
    the client mod.
 

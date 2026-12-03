@@ -40,7 +40,7 @@ Minecraft **1.21–26.3** / Fabric 模组。用烈焰棒框选一片区域后，
 
 只有明确要求“构建全部版本”时才运行 `./scripts/build-all.sh`，或手动触发 GitHub Actions 的 **build-all** 工作流；普通 push/PR 只跑 1.21。每个版本对应的 Fabric API 版本见 `versions/versions.json`。
 
-> 本次按约定只构建 **1.21** 的 `1.0.22`；其他版本源码已同步，当前可用的全量 jar 是 `1.0.20`。日常改动仍只构建 1.21，全量构建需明确要求。
+> 本次已全量构建 **17 个 1.0.22** jar（1.21–26.3）。日常改动仍只构建 1.21，全量构建需明确要求。
 
 ### 快捷键
 
@@ -66,7 +66,7 @@ Minecraft **1.21–26.3** / Fabric 模组。用烈焰棒框选一片区域后，
 ## 安装
 
 1. 安装你下载的 jar 所对应 Minecraft 版本的 Fabric Loader。
-2. 把该版本对应的 [Fabric API](https://modrinth.com/mod/fabric-api) 和 jar 放进 `mods/`：1.21 用 `oneportal-1.21-1.0.22.jar`，其他版本在全量 1.0.22 构建前使用当前的 `1.0.20` jar。
+2. 把该版本对应的 [Fabric API](https://modrinth.com/mod/fabric-api) 和 `oneportal-<版本>-1.0.22.jar` 放进 `mods/`。
 3. 只在客户端装也可以使用 `where`；要用 `check`，服务端也要装同一个 jar。
 
 ## 使用

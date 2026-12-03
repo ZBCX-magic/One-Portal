@@ -4,8 +4,31 @@ All notable changes to this project are documented here.
 
 ## 1.0.22
 
-- Removed `/oneportal check all` and the per-portal entry display. `check` now always prints only
-  the summary, the keep/extra-target lines, the verdict and the optional note.
+全量版本：Minecraft 1.21–26.3，共 17 个精确版本 jar。
+
+### `check`
+
+- 删除 `/oneportal check all` 和逐门 `#1..#N` 条目；`check` 现在固定只输出摘要、保留目标门、
+  需要拆除的多余目标门、结论和可选提示。
+- 保留门不再按“最多源门选中”简单选择。只有**拆掉其他目标门后，所有源门仍会连到它**的
+  目标门才是候选；多个候选时选离 `where` 理想位置最近的那个。
+- 没有任何候选时，只隐藏“保留目标门”这一行；所有目标门仍会列入“多余目标门（需要拆除）”。
+- `check` 内部条目上限提高到 4096；源门超过上限时头部标记截断。
+
+### 提示
+
+- 提示改为：由于传送门搜索的起点是进门实体的实体坐标，而不是方块坐标，所以从边缘进入
+  仍可能串门。
+- 新增 `/oneportal no-note`，隐藏/恢复 `where` 和 `check` 结尾提示；状态持久化到
+  `config/oneportal.json`。
+
+### 其它变更
+
+- `where`/`check` 的提示跟随客户端语言（en_us / zh_cn）。
+- 选区仍为鼠标操作，不提供任何快捷键。
+- 33×33 下界门按方块中心计算，可覆盖；服务端大门分组边距为 512。
+- 修复 1.21.2+ 高度/区块方法变体，1.21.2–1.21.7 可正常构建。
+- 全量构建 17 个版本；1.21.9–1.21.10 与 26.x 使用粒子轮廓，26.3 使用 SDL3 输入。
 
 ## 1.0.21
 
